@@ -30,11 +30,16 @@ def test_resolution():
 
 
 def test_example_has_all_keys_used_in_code():
+    """Every input key used in the code has a default location (fieldca.site.DEFAULTS, under roots.data_root or the
+    shipped assets/calib) or is documented in configs/site.example.yaml (set, or listed in a comment as optional)."""
     import yaml
-    ex = yaml.safe_load((REPO / 'configs' / 'site.example.yaml').read_text())
+    from fieldca import site
+    txt = (REPO / 'configs' / 'site.example.yaml').read_text()
+    ex = yaml.safe_load(txt)
+    documented = set((ex.get('inputs') or {})) | set(re.findall(r'^#\s+(\w+):', txt, re.M))
     used = set()
     for p in list((REPO / 'fieldca').rglob('*.py')) + list((REPO / 'scripts').rglob('*.py')):
         t = p.read_text()
         used |= set(re.findall(r"""(?:site|_site)\.(?:inp|has)\(['"](\w+)['"]""", t))
-    missing = sorted(used - set(ex['inputs']))
+    missing = sorted(used - set(site.DEFAULTS) - documented)
     assert not missing, missing

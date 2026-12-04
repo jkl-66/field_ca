@@ -24,7 +24,7 @@ def render(name, cmd, gpu=False, cpus=16, mem='80G', time='01:00:00', array=None
     if gpu: h.append('#SBATCH --gres=%s' % (s.get('gpu_gres') or 'gpu:1'))
     if s.get('extra_directives'): h += ['#SBATCH %s' % x for x in s['extra_directives']]
     if array: h.append('#SBATCH --array=%s%s' % (array, ('%%%d' % int(s['array_max'])) if s.get('array_max') and '%' not in array else ''))
-    if after: h.append('#SBATCH --dependency=afterok:%s' % after)
+    if after: h += ['#SBATCH --dependency=afterok:%s' % after, '#SBATCH --kill-on-invalid-dep=yes']   # failed upstream -> cancelled
     prof = (site.cfg().get('generator') or {}).get('profile')
     h += ([site.cfg()['env_activate']] if site.cfg().get('env_activate') else []) + ['set -euo pipefail'] + [
           'export OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 FIELDCA_SITE=%s%s' % (shlex.quote(str(site.config_path())),

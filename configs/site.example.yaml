@@ -39,3 +39,20 @@ slurm:
     ft_train: {time: "72:00:00"}
     # grow: {cpus: 8, mem: 64G, time: "12:00:00"}
 inputs: {}                             # optional overrides of any default location (see fieldca/site.py DEFAULTS)
+# Inputs WITHOUT a default: not needed by launch.sh (generation, fine-tune, evaluation). They are read only by the
+# recalibration modules, the legacy PanVasc / C6 tools and the regression check; set them only if you run those.
+#   panvasc_manifest: /path/MANIFEST.json      real_train rows (case_id, ct, label); launch.sh writes one per run from assets/calib/TRAIN_CASES.json
+#   lesion_calib: /path/LESION_CALIB.json      per-lesion TRAIN rows (GEN_V5; intermediate, not shipped)
+#   prior_raw: /path/PRIOR_RAW.json            fieldca.calib.prior_encase raw output (TRAIN)
+#   signs_dir: /path/signs                     fieldca.calib.lesion_signs shards LESION_*.json / NULL_*.json
+#   cuff_train_dir: /path/cuff                 fieldca.calib.cuff_analysis TRAIN shards
+#   host_manifest: /path/MANIFEST.json         legacy C6 host list (default: <work_root>/hosts/HOSTS.json)
+#   syn_manifest: /path/MANIFEST.json          synthetic manifest for cuff_analysis syn mode
+#   nnunet_repo: /path/nnunet                  nnU-Net checkout of the legacy 8-class PanVasc models
+#   basea_results: /path/results_A             legacy BASEA model
+#   ft_root: /path/ft                          legacy fine-tune roots
+#   weights_dir: /path/ft/weights              legacy sampling-weight files
+#   eval_root: /path/eval                      legacy evaluation outputs
+#   ref_masks: /path/REF_masks                 external reference model masks
+#   reg_full: /path/GEN_V8/full                regression input (legacy C6 run)
+#   reg_final95: /path/GEN_V8/final95          regression input (legacy C6 run)

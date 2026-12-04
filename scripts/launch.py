@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 STAGE_DEFAULTS = {   # name: (cpus, mem, time, gpu) ; each overridable by site slurm.resources.<name>: {cpus, mem, time}
-    'prep': (4, '32G', '01:00:00', False), 'hosts': (16, '96G', '06:00:00', False),
+    'prep': (4, '16G', '01:00:00', False), 'hosts': (16, '48G', '01:00:00', False),   # hosts build: ~1 min on 16 CPUs
     'grow': (8, '64G', '12:00:00', False), 'render': (8, '64G', '12:00:00', None), 'finish': (8, '64G', '06:00:00', False),
     'ft_data': (16, '128G', '24:00:00', False), 'ft_train': (16, '128G', '72:00:00', True),
     'ft_eval': (16, '96G', '24:00:00', True), 'compare': (4, '16G', '01:00:00', False),

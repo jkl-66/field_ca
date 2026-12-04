@@ -98,16 +98,16 @@ LABEL_FILL_TRAIN = 'stageC/fill/LABEL_FILL_TRAIN.json'
 # Chosen by $FIELDCA_PROFILE (scripts/launch.sh exports site generator.profile); the default is this release's profile.
 import os as _os
 PROFILE = _os.environ.get('FIELDCA_PROFILE', 'v1')
-DEFAULT_INTERIOR = 'field'
-LOW_HOST_INPAINT = True
-LABEL_FILL_HARD = True
-if PROFILE == 'v1':
-    SUPPORT_PHASE_RULE = False
-    SURFACE_TENSION = None
-    P7_CAL = None
-    EXTRAPANC_R = 0.0
-    DEFAULT_INTERIOR = 'difftumor'
-    LOW_HOST_INPAINT = False
-    LABEL_FILL_HARD = False
-elif PROFILE != 'c':
-    raise ValueError('FIELDCA_PROFILE must be v1 or c, not %r' % PROFILE)
+_PROFILES = {   # values that differ from the definitions above (= profile 'c'); an unknown profile raises KeyError here
+    'v1': dict(SUPPORT_PHASE_RULE=False, SURFACE_TENSION=None, P7_CAL=None, EXTRAPANC_R=0.0,
+               DEFAULT_INTERIOR='difftumor', LOW_HOST_INPAINT=False, LABEL_FILL_HARD=False),
+    'c': dict(DEFAULT_INTERIOR='field', LOW_HOST_INPAINT=True, LABEL_FILL_HARD=True),
+}
+_PROF = _PROFILES[PROFILE]
+SUPPORT_PHASE_RULE = _PROF.get('SUPPORT_PHASE_RULE', SUPPORT_PHASE_RULE)
+SURFACE_TENSION = _PROF.get('SURFACE_TENSION', SURFACE_TENSION)
+P7_CAL = _PROF.get('P7_CAL', P7_CAL)
+EXTRAPANC_R = _PROF.get('EXTRAPANC_R', EXTRAPANC_R)
+DEFAULT_INTERIOR = _PROF['DEFAULT_INTERIOR']
+LOW_HOST_INPAINT = _PROF['LOW_HOST_INPAINT']
+LABEL_FILL_HARD = _PROF['LABEL_FILL_HARD']
