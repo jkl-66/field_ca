@@ -53,8 +53,8 @@ One input root (`roots.data_root`) and one output directory per run:
   PanTS/ImageTe/<case_id>/ct.nii.gz                  official PanTS TEST CT      (evaluation only; needed for --finetune)
   PanTS/LabelTe/<case_id>/combined_labels.nii.gz     official PanTS TEST labels  (evaluation only; needed for --finetune)
   PanTS/metadata.xlsx                                official PanTS metadata
-  pants_official/model/                              plans.json, dataset.json, dataset_fingerprint.json, fold_all/checkpoint_final.pth
-  pants_official/code/                               official PanTS nnU-Net fork (nnunetv2/custom_code)
+  pants_official/model/                              plans.json, dataset.json, dataset_fingerprint.json, fold_all/checkpoint_final.pth   } fetched by
+  pants_official/code/                               official PanTS nnU-Net fork (nnunetv2/custom_code)                                  } scripts/pants_official_fetch.py --fetch
   splits/TEST_SET.json  splits/NORMAL_ALL.json       copy from assets/splits/ (case ids only)
   difftumor/source/                                  DiffTumor @ ad45fb4e (17 files used)        } fetched by
   difftumor/weights/AutoencoderModel.ckpt                                                        } scripts/difftumor_fetch.py
@@ -75,6 +75,7 @@ PanTS TEST is never read by generation or calibration; only the evaluation stage
 ```bash
 cp configs/site.example.yaml configs/site.yaml        # fill in roots, python, slurm (never commit site.yaml)
 python scripts/difftumor_fetch.py --fetch             # DiffTumor source + weights + VGG16 (once; verified by sha)
+python scripts/pants_official_fetch.py --fetch        # official PanTS nnU-Net weights (0.8 GB) + its code fork (once; sha checked)
 
 # preflight only (checklist; nothing submitted)
 bash scripts/launch.sh --site configs/site.yaml --out RUN --pilot --finetune --dry-run
