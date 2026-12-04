@@ -42,6 +42,9 @@ Known v1 limitations (measured in the pilots; addressed in the next version, not
 
 ## Run
 
+Step-by-step instructions for a first run on a new cluster, including the 1000-epoch fine-tune and what to do when a
+job stops: `docs/RUNBOOK.md`.
+
 ### Folder layout
 
 One input root (`roots.data_root`) and one output directory per run:
@@ -102,7 +105,8 @@ bash scripts/status.sh runs/gen2k
   (array; GPU for DiffTumor) → `fc_finish` (per-case QC, cohort report, export) → per arm `ft_data` (prepare +
   preprocess) → `ft_train` (from the official weights) → `ft_eval` (official-code inference on TEST + NORMAL, patient-level
   evaluation) → `ft_compare` (paired FT_SYN vs FT_REAL).
-* **Resume**: re-running the same command submits only unfinished stages, and every job skips finished work (plan, grown
+* **Resume**: `ft_train` continues from `checkpoint_latest.pth` (every 10 epochs) when it is re-submitted after a time
+  limit. Re-running the same command submits only unfinished stages, and every job skips finished work (plan, grown
   or rejected slots, rendered cases, exported dataset, prepared / preprocessed / trained arms, evaluated arms).
 * **Job budget**: launch refuses to submit when queued jobs + new jobs (array tasks counted) exceed `slurm.max_jobs`.
 * **Cohort gate (v1)**: report only. `COHORT_REPORT.json` and the job log hold the placement table (slot, category,

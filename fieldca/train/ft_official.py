@@ -175,10 +175,18 @@ def train(a):
         if torch.cuda.is_available(): torch.cuda.synchronize()
         times.append(time.time() - t0); return r
     trainer.train_step = _timed
+    trainer.save_every = 10                      # checkpoint_latest.pth every 10 epochs (official: 50), for resume
     trainer.initialize()
-    sd = torch.load(str(ck), map_location='cpu', weights_only=False)['network_weights']
-    trainer.network.load_state_dict(sd)
     out = Path(trainer.output_folder); out.mkdir(parents=True, exist_ok=True)
+    latest = out / 'checkpoint_latest.pth'
+    if latest.exists() and not (out / 'checkpoint_final.pth').exists():
+        # resume after a time limit or a crash: weights, optimizer state, epoch counter and log come from the checkpoint
+        trainer.load_checkpoint(str(latest))
+        report['resumed_from_epoch'] = int(trainer.current_epoch)
+        print('RESUME from %s at epoch %d of %d' % (latest, trainer.current_epoch, a.epochs), flush=True)
+    else:
+        sd = torch.load(str(ck), map_location='cpu', weights_only=False)['network_weights']
+        trainer.network.load_state_dict(sd)
     (out / 'FT_RECEIPT.json').write_text(json.dumps(report, indent=1))
     trainer.run_training()
     import statistics
