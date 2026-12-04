@@ -1,0 +1,25 @@
+# stage C pilot (2026-12-04): 15 slots on NEW masks grown with the stage-C support rule (params.SUPPORT_PHASE_RULE) and P7
+# duct obstruction, rendered with the default interior (field). Check run only: placement against the stage-A TRAIN targets,
+# roughness against TRAIN, visual QC next to real lesions. No tiny cysts (withheld, params.TINY_CYST_MIN_ML). Inference only.
+version: c7-pilot-c
+seed: 20261207
+tiny_weight: 1
+host_cap_factor: 2
+force_class:
+  none_large_ven:    {class: iso,   phase: Venous}
+  none_small_ven:    {class: iso,   phase: Venous}
+  none_large_nc:     {class: iso,   phase: Non-contrast}
+  none_large_venh:   {class: hypo,  phase: Venous}
+  none_large_art:    {class: hypo,  phase: Arterial}
+  none_cyst_ven:     {class: cyst,  phase: Venous}
+  abut_veins_ven:    {class: hyper, phase: Venous}
+  encase_veins_ven:  {class: iso,   phase: Venous}
+geometry:
+  none_large_ven:    {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_small_ven:    {kind: none,  size_bin: small, size_ml: [0.5, 2.0],  n: 2}
+  none_large_nc:     {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_large_venh:   {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_large_art:    {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_cyst_ven:     {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  abut_veins_ven:    {kind: touch, target: vein, depth: abut,   n: 2}
+  encase_veins_ven:  {kind: touch, target: vein, depth: encase, n: 1}

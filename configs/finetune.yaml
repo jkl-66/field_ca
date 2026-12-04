@@ -1,0 +1,12 @@
+# Fine-tuning recipe used by scripts/launch.sh --finetune / --finetune-only (fieldca.train.ft_official).
+# FT_REAL and FT_SYN use this same recipe and seed; only the case list and the sampling weights differ.
+# Iterations per epoch: 250 (official trainer, unchanged). Total training iterations = epochs x 250.
+epochs: 100                 # FLAGGED DEFAULT: 100 x 250 = 25,000 iterations (1/10 of the official 1000-epoch schedule,
+                            # matching the 1/10 LR of a fine-tune from converged weights). A choice, not derived from data;
+                            # override with launch.sh --epochs N.
+lr: 0.001                   # FLAGGED: 1/10 of the official initial LR 1e-2 (fieldca.train.ft_official docstring)
+syn_share: 0.25             # FLAGGED: share of training draws given to synthetic cases in FT_SYN
+seed: 0
+n_monitor: 30               # real TRAIN tumour cases held out as nnU-Net validation (monitoring only; never test cases)
+dataset_id_real: 911        # nnU-Net dataset ids for the two arms (any unused ids; smoke runs add 100)
+dataset_id_syn: 912

@@ -1,0 +1,98 @@
+{
+ "ATTENUATION_CALIB.json": {
+  "sha256": "9e5735629bf499ebd6c2e6b484c0576918d03928c35e728910a9360ba11b45d6",
+  "bytes": 144053,
+  "regenerate": "python -m fieldca.calib.attenuation OUT",
+  "paths_reduced": false
+ },
+ "GEOMETRY_TARGETS.json": {
+  "sha256": "cef85ecba7fafec25f00136901b15de2be9e82d783a0bc561f9f3292b1e4b40b",
+  "bytes": 31284,
+  "regenerate": "python -m fieldca.calib.geometry_targets OUT",
+  "paths_reduced": false
+ },
+ "LESION_TARGETS.json": {
+  "sha256": "c7bdfb09124883cf22abd35bc1b51a0404710b57e55619fb7ffc106e446b283e",
+  "bytes": 514261,
+  "regenerate": "python -m fieldca.calib.lesion_targets OUT",
+  "paths_reduced": false
+ },
+ "PSF_TRAIN.json": {
+  "sha256": "73184d323da0377fdbdd0e9fd7142f0d417f6bdf5a28acb01a769dfa86252fdd",
+  "bytes": 120879,
+  "regenerate": "python -m fieldca.calib.psf_fit OUT",
+  "paths_reduced": false
+ },
+ "INTERIOR_TRAIN.json": {
+  "sha256": "16322f6b17e4c792efb02578fff49818180dbebfa1f813592cbafcff9594ceed",
+  "bytes": 525429,
+  "regenerate": "python -m fieldca.calib.interior train OUT",
+  "paths_reduced": false
+ },
+ "EXTENT_TARGETS.json": {
+  "sha256": "7c0d0845901e592fb046b6716c448fb8b86d85d831485642e3f11a0ebb65771f",
+  "bytes": 3636,
+  "regenerate": "python -m fieldca.calib.extent_targets OUT",
+  "paths_reduced": false
+ },
+ "EXTENT_TRAIN.json": {
+  "sha256": "5e59676a9cc332648e8fb6dc9007296ff3d174a10250918ffc85784299a662a7",
+  "bytes": 134062,
+  "regenerate": "fieldca.qc.extent2 on REAL TRAIN 5-35 ml lesions (C6 acceptance run; paths reduced to case ids)",
+  "paths_reduced": true
+ },
+ "CUFF_SUMMARY.json": {
+  "sha256": "7cae484279801c2657d20c1c721b73685fff9a6378b854a771d47b4ca0a0148d",
+  "bytes": 35083,
+  "regenerate": "python -m fieldca.calib.cuff_summary OUT",
+  "paths_reduced": false
+ },
+ "HOST_PHASE.json": {
+  "sha256": "b01648c0b85815151687e654815bcd0c5f05da823a8c6b4b45d22ebaab4d94cc",
+  "bytes": 31940,
+  "regenerate": "python -m fieldca.calib.host_phase OUT",
+  "paths_reduced": false
+ },
+ "VISQC_TARGETS.json": {
+  "sha256": "59ff8ae84f05e916c01ef6754bda05d15f4a40e21997ada7c29a74c4ed4a1641",
+  "bytes": 615302,
+  "regenerate": "python -m fieldca.calib.visqc_targets OUT",
+  "paths_reduced": false
+ },
+ "ENCASE_PRIOR.json": {
+  "sha256": "8bc7f42693c8137124a420c38cf07a9da8516e7b887c3b312cb86d5aa92f91a7",
+  "bytes": 5653,
+  "regenerate": "python -m fieldca.calib.prior_encase + prior_encase_report",
+  "paths_reduced": false
+ },
+ "FIELD_CAL.json": {
+  "sha256": "6b43f291fba9127a870e54e973c5bafd3081ea9e9afc58c712f86d8f3ce83cb2",
+  "bytes": 99568,
+  "regenerate": "python -m fieldca.calib.field_cal OUT",
+  "paths_reduced": false
+ },
+ "TRAIN_TARGETS.json": {
+  "sha256": "6916043f8f2abd0685afa3e6bcd0c57d5f2aa9f0e241ae454495cedf9ebd06d7",
+  "bytes": 47488,
+  "regenerate": "python -m fieldca.calib.targets_table BOUNDARY_RIM_TRAIN.json ROUGHNESS_TRAIN.json ISO_SIGNS_TRAIN.json OUT",
+  "paths_reduced": false
+ },
+ "LABEL_FILL_TRAIN.json": {
+  "sha256": "99288a61d9cf9bdf14b7ac479c3a619b08dcc1d01939b08f621bbe706f921c78",
+  "bytes": 342598,
+  "regenerate": "python -m fieldca.calib.label_fill train OUT",
+  "paths_reduced": false
+ },
+ "SUPPORT_TRAIN.json": {
+  "sha256": "5fc79656940ebcda2ff6b04a31cdc7c0686344d4d3a6337b3d4137b98eb279e8",
+  "bytes": 829318,
+  "regenerate": "python -m fieldca.calib.support_train OUT ISO_SIGNS_TRAIN.json",
+  "paths_reduced": false
+ },
+ "ROUGHNESS_TRAIN.json": {
+  "sha256": "0dc5617d89b4ea7712d4cfb24de7b14d65bd4b119487fca8e309b9bbc0c89ee6",
+  "bytes": 259357,
+  "regenerate": "python -m fieldca.calib.roughness train OUT",
+  "paths_reduced": false
+ }
+}

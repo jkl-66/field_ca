@@ -1,0 +1,21 @@
+# partial pilot (2026-12-04): only the 5 smoke paths whose masks are accepted under the TRAIN mask limits (smoke v3 / v3b;
+# the 5 contact paths abut_CA hyper, abut_veins hyper, encase_SMA hypo, encase_CA iso, encase_veins iso are rejected, DESIGN
+# flagged item 34), n = 3 each (15 slots), run before any scale-up for visual QC (scripts/visqc.py),
+# the interior A/B (difftumor vs field on the same masks) and the model-response realism test (scripts/realism.py).
+# Inference only, no fine-tune. Same forced class x phase per path as categories_smoke.yaml.
+version: c7-pilot-partial-v3
+seed: 20261206
+tiny_weight: 3
+host_cap_factor: 2
+force_class:
+  none_tiny_nc:      {class: cyst,  phase: Non-contrast}
+  none_tiny_ven:     {class: cyst,  phase: Venous}
+  none_large_ven:    {class: iso,   phase: Venous}
+  abut_SMA_art:      {class: hypo,  phase: Arterial}
+  abut_veins_nc:     {class: iso,   phase: Non-contrast}
+geometry:
+  none_tiny_nc:      {kind: none,  size_bin: tiny,  size_ml: [0.05, 0.5], n: 3}
+  none_tiny_ven:     {kind: none,  size_bin: tiny,  size_ml: [0.05, 0.5], n: 3}
+  none_large_ven:    {kind: none,  size_bin: large, size_ml: [2.0, null], n: 3}
+  abut_SMA_art:      {kind: touch, target: SMA,  depth: abut,   n: 3}
+  abut_veins_nc:     {kind: touch, target: vein, depth: abut,   n: 3}

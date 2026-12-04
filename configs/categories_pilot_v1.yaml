@@ -1,0 +1,25 @@
+# release v1 pilot (scripts/launch.sh --pilot): 15 slots in the cells of the stage-C pilot (same seed and cells), generated
+# with the profile of the site yaml (v1: synth_v8 growth support, DiffTumor interior). Check run before a full generation:
+# slots passing QC, placement table, cost per case. No tiny cysts (withheld below params.TINY_CYST_MIN_ML = 0.5 ml).
+version: c7-pilot-v1
+seed: 20261207
+tiny_weight: 1
+host_cap_factor: 2
+force_class:
+  none_large_ven:    {class: iso,   phase: Venous}
+  none_small_ven:    {class: iso,   phase: Venous}
+  none_large_nc:     {class: iso,   phase: Non-contrast}
+  none_large_venh:   {class: hypo,  phase: Venous}
+  none_large_art:    {class: hypo,  phase: Arterial}
+  none_cyst_ven:     {class: cyst,  phase: Venous}
+  abut_veins_ven:    {class: hyper, phase: Venous}
+  encase_veins_ven:  {class: iso,   phase: Venous}
+geometry:
+  none_large_ven:    {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_small_ven:    {kind: none,  size_bin: small, size_ml: [0.5, 2.0],  n: 2}
+  none_large_nc:     {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_large_venh:   {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_large_art:    {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  none_cyst_ven:     {kind: none,  size_bin: large, size_ml: [2.0, null], n: 2}
+  abut_veins_ven:    {kind: touch, target: vein, depth: abut,   n: 2}
+  encase_veins_ven:  {kind: touch, target: vein, depth: encase, n: 1}

@@ -1,0 +1,31 @@
+{
+  "source": "shape_recal.py, CAV3 engine, official PanTS train positives",
+  "engine": "field_ca_v3.py (absolute origin path removed)",
+  "objective": "per-case |delong|/elong + |dsph|; identical measurement on both sides",
+  "fit_cases": 26,
+  "search_cases": 12,
+  "real_medians": {
+    "elong": 1.8291624672146818,
+    "sph": 0.7066895332231533,
+    "vol": 4.97969113878697
+  },
+  "sim_medians": {
+    "elong": 1.7886736941679875,
+    "sph": 0.7533318077397694,
+    "vol": 5.0301098091652205
+  },
+  "baseline_err": 0.5350970912917125,
+  "recalibrated_err": 0.40897299943656157,
+  "per_case_err_all": 0.4582567850698907,
+  "note": "shape knobs only; step budget, resistance gates and the duct/vessel/host stages are untouched. Held-out test split was not used in the fit.",
+  "knobs": {
+    "lambda_axis": 0.6,
+    "lambda_tangent": 0.07731539591381224,
+    "lambda_outward": 0.7,
+    "c_inv": 0.41967850238855614,
+    "lambda_step": 1.1,
+    "noise": 0.1,
+    "lambda_boundary": 0.8,
+    "temp": 0.6
+  }
+}

@@ -1,0 +1,1482 @@
+[
+ {
+  "case": "PanTS_00000211",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 45.0,
+  "pancreas_HU": 37.0,
+  "pancreas_fat": 0.07544892413300157,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000294",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 33.0,
+  "pancreas_HU": 44.0,
+  "pancreas_fat": 0.03367751616706563,
+  "z_mm": 0.7999999523162842
+ },
+ {
+  "case": "PanTS_00000578",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 43.0,
+  "pancreas_HU": 33.0,
+  "pancreas_fat": 0.06119237861094038,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000662",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 39.0,
+  "pancreas_HU": 9.0,
+  "pancreas_fat": 0.26866255131058747,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000764",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 3.0,
+  "pancreas_fat": 0.36961462450592886,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000794",
+  "manifest_phase": "Venous",
+  "aorta_HU": 148.0,
+  "pancreas_HU": 103.0,
+  "pancreas_fat": 0.0025792849773471492,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000809",
+  "manifest_phase": "Venous",
+  "aorta_HU": 138.0,
+  "pancreas_HU": 72.0,
+  "pancreas_fat": 0.002853852701146548,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000850",
+  "manifest_phase": "Venous",
+  "aorta_HU": 106.00442504882812,
+  "pancreas_HU": 74.99809265136719,
+  "pancreas_fat": 0.004809126810004388,
+  "z_mm": 3.0
+ },
+ {
+  "case": "PanTS_00000899",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 34.0,
+  "pancreas_HU": 29.0,
+  "pancreas_fat": 0.14095339075367833,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000016",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 38.0,
+  "pancreas_fat": 0.04438127901484624,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000571",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 408.0,
+  "pancreas_HU": 134.0,
+  "pancreas_fat": 0.0005671023903365752,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000343",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 39.0,
+  "pancreas_HU": 45.0,
+  "pancreas_fat": 0.03559539052496799,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000886",
+  "manifest_phase": "Venous",
+  "aorta_HU": 103.0,
+  "pancreas_HU": 63.0,
+  "pancreas_fat": 0.027579014455806947,
+  "z_mm": 3.75
+ },
+ {
+  "case": "PanTS_00000925",
+  "manifest_phase": "Venous",
+  "aorta_HU": 133.0,
+  "pancreas_HU": 91.0,
+  "pancreas_fat": 0.0021042618508856636,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000931",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 315.0,
+  "pancreas_HU": 104.0,
+  "pancreas_fat": 0.016472921171997595,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000890",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 194.0,
+  "pancreas_HU": 104.0,
+  "pancreas_fat": 0.028287925471263253,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000900",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 239.0,
+  "pancreas_HU": 82.0,
+  "pancreas_fat": 0.05525846702317291,
+  "z_mm": 0.699999988079071
+ },
+ {
+  "case": "PanTS_00000988",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 279.0,
+  "pancreas_HU": 64.0,
+  "pancreas_fat": 0.03760425922745499,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000983",
+  "manifest_phase": "Venous",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 21.0,
+  "pancreas_fat": 0.3332101908560034,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000286",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 103.0,
+  "pancreas_HU": 52.0,
+  "pancreas_fat": 0.07354376830458835,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000467",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 295.0,
+  "pancreas_HU": 85.0,
+  "pancreas_fat": 0.03558866311103275,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000187",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 442.0,
+  "pancreas_HU": 159.0,
+  "pancreas_fat": 0.0018433713987594921,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000265",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 188.0,
+  "pancreas_HU": 95.0,
+  "pancreas_fat": 0.018100688835105967,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000358",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 46.0,
+  "pancreas_HU": 24.0,
+  "pancreas_fat": 0.20514342235410485,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000484",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 29.0,
+  "pancreas_fat": 0.30026072863082237,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000567",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 45.0,
+  "pancreas_HU": 21.0,
+  "pancreas_fat": 0.24141069397042092,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000577",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 336.0,
+  "pancreas_HU": 68.0,
+  "pancreas_fat": 0.02802159310998475,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000718",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.010223388671875,
+  "pancreas_HU": 25.009536743164062,
+  "pancreas_fat": 0.11127084178062835,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000790",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 265.0,
+  "pancreas_HU": 84.0,
+  "pancreas_fat": 0.006523618147519574,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000843",
+  "manifest_phase": "Venous",
+  "aorta_HU": 114.0,
+  "pancreas_HU": 62.0,
+  "pancreas_fat": 0.08195130716018327,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000922",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 177.0,
+  "pancreas_HU": 102.0,
+  "pancreas_fat": 0.0002772537006606753,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000004",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 34.0,
+  "pancreas_HU": 16.0,
+  "pancreas_fat": 0.19876505147046228,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000058",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 28.0,
+  "pancreas_HU": 18.0,
+  "pancreas_fat": 0.3107711010208353,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000102",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 35.0,
+  "pancreas_HU": 25.0,
+  "pancreas_fat": 0.23014933570704824,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000179",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 33.0,
+  "pancreas_HU": 20.0,
+  "pancreas_fat": 0.13126753950723988,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000215",
+  "manifest_phase": "Venous",
+  "aorta_HU": 163.0,
+  "pancreas_HU": 104.0,
+  "pancreas_fat": 0.00975975975975976,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000336",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 123.0,
+  "pancreas_HU": 69.0,
+  "pancreas_fat": 0.040914639641484854,
+  "z_mm": 0.699999988079071
+ },
+ {
+  "case": "PanTS_00000422",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 283.98565673828125,
+  "pancreas_HU": 74.99809265136719,
+  "pancreas_fat": 0.03292780748663102,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000443",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 16.0,
+  "pancreas_HU": 13.0,
+  "pancreas_fat": 0.21456057618713384,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000518",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 38.0,
+  "pancreas_fat": 0.06882545666711548,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000847",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 134.0,
+  "pancreas_HU": 62.0,
+  "pancreas_fat": 0.08049602958772979,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000901",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 46.0,
+  "pancreas_HU": 21.0,
+  "pancreas_fat": 0.24862765906130915,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000916",
+  "manifest_phase": "Venous",
+  "aorta_HU": 120.01220703125,
+  "pancreas_HU": 67.00236511230469,
+  "pancreas_fat": 0.04857630150377504,
+  "z_mm": 0.800048828125
+ },
+ {
+  "case": "PanTS_00000756",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 41.0,
+  "pancreas_HU": 40.0,
+  "pancreas_fat": 0.058355317226442424,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000688",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 112.0,
+  "pancreas_HU": 82.0,
+  "pancreas_fat": 0.013982735320885849,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000827",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 319.0,
+  "pancreas_HU": 120.0,
+  "pancreas_fat": 0.0061367969494756916,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000685",
+  "manifest_phase": "Venous",
+  "aorta_HU": 100.0,
+  "pancreas_HU": 51.0,
+  "pancreas_fat": 0.059815116911364874,
+  "z_mm": 7.000000476837158
+ },
+ {
+  "case": "PanTS_00000937",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 255.0,
+  "pancreas_HU": 95.0,
+  "pancreas_fat": 0.035362656568598896,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000867",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 102.0,
+  "pancreas_HU": 61.0,
+  "pancreas_fat": 0.09085396107833948,
+  "z_mm": 2.0
+ },
+ {
+  "case": "PanTS_00000392",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 39.0,
+  "pancreas_HU": 8.0,
+  "pancreas_fat": 0.34026158579489796,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000497",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 35.0,
+  "pancreas_HU": -30.0,
+  "pancreas_fat": 0.5640476723008595,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000747",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 405.0,
+  "pancreas_HU": 133.0,
+  "pancreas_fat": 0.005117024918469938,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000142",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 37.0,
+  "pancreas_HU": 38.0,
+  "pancreas_fat": 0.11667468050107555,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000909",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 224.0,
+  "pancreas_HU": 116.0,
+  "pancreas_fat": 0.008098691984841694,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000410",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 36.0,
+  "pancreas_HU": 27.0,
+  "pancreas_fat": 0.28712820347921153,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000936",
+  "manifest_phase": "Venous",
+  "aorta_HU": 131.0,
+  "pancreas_HU": 86.0,
+  "pancreas_fat": 0.01071248226609277,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000067",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 241.0,
+  "pancreas_HU": 103.0,
+  "pancreas_fat": 0.013575846896190118,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000800",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 39.0,
+  "pancreas_HU": 31.0,
+  "pancreas_fat": 0.23303139727033478,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000763",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 133.0,
+  "pancreas_HU": 86.0,
+  "pancreas_fat": 0.003118194416947139,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000116",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 41.0,
+  "pancreas_HU": 42.0,
+  "pancreas_fat": 0.033623095165066993,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000782",
+  "manifest_phase": "Venous",
+  "aorta_HU": 21.011672973632812,
+  "pancreas_HU": 34.98893737792969,
+  "pancreas_fat": 0.04006450637504409,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000059",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 43.0,
+  "pancreas_HU": -34.0,
+  "pancreas_fat": 0.5671117491615002,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000531",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 41.0,
+  "pancreas_HU": 13.0,
+  "pancreas_fat": 0.28973560591062075,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000022",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 253.0098419189453,
+  "pancreas_HU": 54.001678466796875,
+  "pancreas_fat": 0.03518680312864037,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000498",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 34.0,
+  "pancreas_HU": 34.0,
+  "pancreas_fat": 0.09316062176165803,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000913",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 34.0,
+  "pancreas_fat": 0.16360026296151522,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000587",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 43.0,
+  "pancreas_HU": 34.0,
+  "pancreas_fat": 0.19498254252166508,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000082",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 250.0,
+  "pancreas_HU": 30.0,
+  "pancreas_fat": 0.0997191011235955,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000202",
+  "manifest_phase": "Venous",
+  "aorta_HU": 166.0,
+  "pancreas_HU": 98.0,
+  "pancreas_fat": 0.004023263224984066,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000230",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 129.0,
+  "pancreas_HU": 87.0,
+  "pancreas_fat": 0.019928857569262878,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000256",
+  "manifest_phase": "Venous",
+  "aorta_HU": 369.0,
+  "pancreas_HU": 103.0,
+  "pancreas_fat": 0.04024032415816683,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000301",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 46.0,
+  "pancreas_HU": 31.0,
+  "pancreas_fat": 0.21973455681420756,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000307",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 45.0,
+  "pancreas_HU": 45.0,
+  "pancreas_fat": 0.1365633966512912,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000312",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 383.0,
+  "pancreas_HU": 150.0,
+  "pancreas_fat": 0.0014422413684989403,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000331",
+  "manifest_phase": "Venous",
+  "aorta_HU": 137.0,
+  "pancreas_HU": 68.0,
+  "pancreas_fat": 0.023431249285632644,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000376",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 32.0,
+  "pancreas_HU": 28.0,
+  "pancreas_fat": 0.09253544704624755,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000438",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 67.00236511230469,
+  "pancreas_HU": 28.00030517578125,
+  "pancreas_fat": 0.2895677141489871,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000492",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 43.0,
+  "pancreas_HU": 33.0,
+  "pancreas_fat": 0.2170150353466193,
+  "z_mm": 0.7999999523162842
+ },
+ {
+  "case": "PanTS_00000597",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 37.0,
+  "pancreas_HU": 40.0,
+  "pancreas_fat": 0.05566714221354558,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000710",
+  "manifest_phase": "Venous",
+  "aorta_HU": 151.0,
+  "pancreas_HU": 91.0,
+  "pancreas_fat": 0.01193610672283658,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000736",
+  "manifest_phase": "Venous",
+  "aorta_HU": 170.0,
+  "pancreas_HU": 106.0,
+  "pancreas_fat": 0.009186456197623266,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000740",
+  "manifest_phase": "Venous",
+  "aorta_HU": 96.0,
+  "pancreas_HU": 63.0,
+  "pancreas_fat": 0.04325121183349158,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000755",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 285.0,
+  "pancreas_HU": 107.0,
+  "pancreas_fat": 0.0033483233942711898,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000828",
+  "manifest_phase": "Venous",
+  "aorta_HU": 253.98641967773438,
+  "pancreas_HU": 119.00511169433594,
+  "pancreas_fat": 0.004653851572253717,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000834",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 256.0,
+  "pancreas_HU": 99.0,
+  "pancreas_fat": 0.004422578238783702,
+  "z_mm": 3.0
+ },
+ {
+  "case": "PanTS_00000906",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 160.0,
+  "pancreas_HU": 93.0,
+  "pancreas_fat": 0.006749379652605459,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000999",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 129.0,
+  "pancreas_HU": 64.0,
+  "pancreas_fat": 0.036625852282868666,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000949",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 554.0,
+  "pancreas_HU": 42.0,
+  "pancreas_fat": 0.08442618337367029,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000648",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 43.0,
+  "pancreas_fat": 0.11091837294834496,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000455",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 99.0,
+  "pancreas_HU": -14.0,
+  "pancreas_fat": 0.45826851901517995,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000173",
+  "manifest_phase": "Venous",
+  "aorta_HU": 97.0,
+  "pancreas_HU": 56.0,
+  "pancreas_fat": 0.0796747093700181,
+  "z_mm": 3.0
+ },
+ {
+  "case": "PanTS_00000409",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 248.0,
+  "pancreas_HU": 99.0,
+  "pancreas_fat": 0.0017279465285997303,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000951",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 40.0,
+  "pancreas_fat": 0.09304642679222845,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000804",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 134.0,
+  "pancreas_HU": 52.0,
+  "pancreas_fat": 0.17085017019328383,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000014",
+  "manifest_phase": "Venous",
+  "aorta_HU": 153.0,
+  "pancreas_HU": 86.0,
+  "pancreas_fat": 0.00804385603468353,
+  "z_mm": 2.8532607555389404
+ },
+ {
+  "case": "PanTS_00000835",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 158.0,
+  "pancreas_HU": 101.0,
+  "pancreas_fat": 0.0027173139038743086,
+  "z_mm": 0.699999988079071
+ },
+ {
+  "case": "PanTS_00000513",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 207.0,
+  "pancreas_HU": 94.0,
+  "pancreas_fat": 0.027176505117951354,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000948",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 134.0,
+  "pancreas_HU": -4.0,
+  "pancreas_fat": 0.35409374199607274,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000156",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 150.0,
+  "pancreas_HU": 95.0,
+  "pancreas_fat": 0.04559013306818422,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000017",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 48.0,
+  "pancreas_fat": 0.09348345089527943,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000072",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 58.0,
+  "pancreas_HU": 30.0,
+  "pancreas_fat": 0.12730547310142415,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000149",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 21.0,
+  "pancreas_fat": 0.24527932534384678,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000255",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 266.0,
+  "pancreas_HU": 75.0,
+  "pancreas_fat": 0.040747942309144455,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000281",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 42.0,
+  "pancreas_HU": 35.0,
+  "pancreas_fat": 0.21628660968318225,
+  "z_mm": 0.7999999523162842
+ },
+ {
+  "case": "PanTS_00000362",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 37.0,
+  "pancreas_HU": 42.0,
+  "pancreas_fat": 0.06381511021339333,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000388",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 326.9855651855469,
+  "pancreas_HU": 102.00656127929688,
+  "pancreas_fat": 0.0070652223845355236,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000407",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 35.0,
+  "pancreas_fat": 0.14030885275979818,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000439",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 141.0,
+  "pancreas_HU": 87.0,
+  "pancreas_fat": 0.0044713779208618715,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000502",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 46.0,
+  "pancreas_HU": 13.0,
+  "pancreas_fat": 0.3442437431991295,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000535",
+  "manifest_phase": "Venous",
+  "aorta_HU": 98.0,
+  "pancreas_HU": 51.0,
+  "pancreas_fat": 0.1286042642240862,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000556",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 37.0,
+  "pancreas_HU": 16.0,
+  "pancreas_fat": 0.24296233857115593,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000586",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 331.0,
+  "pancreas_HU": 100.0,
+  "pancreas_fat": 0.010989505517253794,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000649",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 39.0,
+  "pancreas_HU": 18.0,
+  "pancreas_fat": 0.28869668424851974,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000759",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 154.0,
+  "pancreas_HU": 86.0,
+  "pancreas_fat": 0.012553140290366568,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000760",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 43.0,
+  "pancreas_HU": 38.0,
+  "pancreas_fat": 0.06716822148660849,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000953",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 138.0,
+  "pancreas_HU": 101.0,
+  "pancreas_fat": 0.0005261575466025256,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000955",
+  "manifest_phase": "Venous",
+  "aorta_HU": 130.0,
+  "pancreas_HU": 57.0,
+  "pancreas_fat": 0.05626991070102174,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000994",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 370.0,
+  "pancreas_HU": 84.0,
+  "pancreas_fat": 0.006939506142566391,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000028",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 42.0,
+  "pancreas_HU": 42.0,
+  "pancreas_fat": 0.09483278013298717,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000053",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 31.0,
+  "pancreas_HU": 29.0,
+  "pancreas_fat": 0.16791605212237662,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000190",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 45.0,
+  "pancreas_fat": 0.021332495943894907,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000669",
+  "manifest_phase": "Venous",
+  "aorta_HU": 126.0,
+  "pancreas_HU": 75.0,
+  "pancreas_fat": 0.02094505838826691,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000680",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 196.0,
+  "pancreas_HU": 98.0,
+  "pancreas_fat": 0.03502108234310207,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000712",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 151.0,
+  "pancreas_HU": 79.0,
+  "pancreas_fat": 0.03584209349138895,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000813",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 42.0,
+  "pancreas_fat": 0.11478329442098874,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000912",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 43.0,
+  "pancreas_fat": 0.06017519992036367,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000941",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 37.0,
+  "pancreas_HU": 38.0,
+  "pancreas_fat": 0.03855571860469228,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000959",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 146.0,
+  "pancreas_HU": 84.0,
+  "pancreas_fat": 0.0007899854156538648,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000976",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 398.0,
+  "pancreas_HU": 103.0,
+  "pancreas_fat": 0.001386001386001386,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000709",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 142.0,
+  "pancreas_HU": 75.0,
+  "pancreas_fat": 0.04062506671220887,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000101",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 231.0,
+  "pancreas_HU": 89.0,
+  "pancreas_fat": 0.005426502398194301,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000934",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 28.0,
+  "pancreas_HU": 18.0,
+  "pancreas_fat": 0.12091193325670929,
+  "z_mm": 0.8016064763069153
+ },
+ {
+  "case": "PanTS_00000762",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 154.0,
+  "pancreas_HU": 97.0,
+  "pancreas_fat": 0.018024633460038506,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000679",
+  "manifest_phase": "Venous",
+  "aorta_HU": 317.0,
+  "pancreas_HU": 176.0,
+  "pancreas_fat": 0.0002276229163748424,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000594",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 43.0,
+  "pancreas_HU": 33.0,
+  "pancreas_fat": 0.12735363190639035,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000319",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 30.0,
+  "pancreas_HU": 38.0,
+  "pancreas_fat": 0.21395260043090517,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000845",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 39.0,
+  "pancreas_HU": 38.0,
+  "pancreas_fat": 0.09974038746025594,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000389",
+  "manifest_phase": "Venous",
+  "aorta_HU": 150.0,
+  "pancreas_HU": 64.0,
+  "pancreas_fat": 0.049689112316443976,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000309",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 83.0,
+  "pancreas_HU": 28.0,
+  "pancreas_fat": 0.12614598570221883,
+  "z_mm": 3.0
+ },
+ {
+  "case": "PanTS_00000314",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 405.0,
+  "pancreas_HU": 86.0,
+  "pancreas_fat": 0.015531708091166961,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000351",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 42.0,
+  "pancreas_fat": 0.13447215795645423,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000765",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 38.010223388671875,
+  "pancreas_HU": 35.99603271484375,
+  "pancreas_fat": 0.0629878869448183,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000774",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 41.0,
+  "pancreas_HU": 8.0,
+  "pancreas_fat": 0.3266726973152845,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000434",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 44.0,
+  "pancreas_HU": 44.0,
+  "pancreas_fat": 0.14038840096910962,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000917",
+  "manifest_phase": "Venous",
+  "aorta_HU": 47.0,
+  "pancreas_HU": 12.0,
+  "pancreas_fat": 0.3088004318144614,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000963",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 398.0,
+  "pancreas_HU": 107.0,
+  "pancreas_fat": 0.009714501083576745,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000816",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 350.0,
+  "pancreas_HU": 62.0,
+  "pancreas_fat": 0.05034583033251349,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000452",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 110.0,
+  "pancreas_HU": 63.0,
+  "pancreas_fat": 0.04202215796484616,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000447",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 33.0,
+  "pancreas_fat": 0.13502503499854962,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000552",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 41.0,
+  "pancreas_HU": 35.0,
+  "pancreas_fat": 0.15077036122899817,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000338",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 197.0,
+  "pancreas_HU": 107.0,
+  "pancreas_fat": 0.026603941925541406,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000938",
+  "manifest_phase": "Venous",
+  "aorta_HU": 36.0,
+  "pancreas_HU": 43.0,
+  "pancreas_fat": 0.062206554622714925,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000454",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 274.0,
+  "pancreas_HU": 99.0,
+  "pancreas_fat": 0.006486219970416716,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000721",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 216.0,
+  "pancreas_HU": 93.0,
+  "pancreas_fat": 0.018334509053041754,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000232",
+  "manifest_phase": "Venous",
+  "aorta_HU": 134.0,
+  "pancreas_HU": 102.0,
+  "pancreas_fat": 0.00979495598329679,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000208",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 356.0,
+  "pancreas_HU": 85.0,
+  "pancreas_fat": 0.04313846303517718,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000176",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 33.00526428222656,
+  "pancreas_HU": 28.00030517578125,
+  "pancreas_fat": 0.10186306393578744,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000369",
+  "manifest_phase": "Venous",
+  "aorta_HU": 120.0,
+  "pancreas_HU": 86.0,
+  "pancreas_fat": 0.009063955950868277,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000779",
+  "manifest_phase": "Venous",
+  "aorta_HU": 128.0,
+  "pancreas_HU": 63.0,
+  "pancreas_fat": 0.029237427797980234,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000433",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 37.0,
+  "pancreas_HU": 33.0,
+  "pancreas_fat": 0.19893070774442856,
+  "z_mm": 0.7999999523162842
+ },
+ {
+  "case": "PanTS_00000822",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 27.0,
+  "pancreas_fat": 0.24427191507598986,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000135",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 375.0,
+  "pancreas_HU": 81.0,
+  "pancreas_fat": 0.008731634012064754,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000254",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 149.0,
+  "pancreas_HU": 94.0,
+  "pancreas_fat": 0.000474343592176121,
+  "z_mm": 5.0
+ },
+ {
+  "case": "PanTS_00000051",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 220.0,
+  "pancreas_HU": 81.0,
+  "pancreas_fat": 0.09635375441929185,
+  "z_mm": 3.0
+ },
+ {
+  "case": "PanTS_00000391",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 41.0,
+  "pancreas_HU": 49.0,
+  "pancreas_fat": 0.07700927277587022,
+  "z_mm": 0.625
+ },
+ {
+  "case": "PanTS_00000802",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 38.0,
+  "pancreas_HU": 35.0,
+  "pancreas_fat": 0.1536948813106157,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000184",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 25.0,
+  "pancreas_HU": 24.0,
+  "pancreas_fat": 0.08828339312091159,
+  "z_mm": 0.7999999523162842
+ },
+ {
+  "case": "PanTS_00000840",
+  "manifest_phase": "Venous",
+  "aorta_HU": 116.0,
+  "pancreas_HU": 73.0,
+  "pancreas_fat": 0.032567775277895346,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000904",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 39.0,
+  "pancreas_HU": 1.0,
+  "pancreas_fat": 0.40428326093544803,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000432",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 36.0,
+  "pancreas_HU": 41.0,
+  "pancreas_fat": 0.04650463299859312,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000633",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 37.0,
+  "pancreas_HU": 8.0,
+  "pancreas_fat": 0.3447564852203181,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000831",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 49.0,
+  "pancreas_HU": 36.0,
+  "pancreas_fat": 0.14544799749942242,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000832",
+  "manifest_phase": "Venous",
+  "aorta_HU": 52.0,
+  "pancreas_HU": 42.0,
+  "pancreas_fat": 0.1546804508148962,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000954",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 140.0,
+  "pancreas_HU": 90.0,
+  "pancreas_fat": 0.009021622418257996,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000691",
+  "manifest_phase": "Venous",
+  "aorta_HU": 129.0,
+  "pancreas_HU": 107.0,
+  "pancreas_fat": 0.0024169059220891806,
+  "z_mm": 1.5
+ },
+ {
+  "case": "PanTS_00000792",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 131.0,
+  "pancreas_HU": 39.0,
+  "pancreas_fat": 0.09408168819477883,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000424",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 34.0,
+  "pancreas_HU": -21.0,
+  "pancreas_fat": 0.5069202518071553,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000140",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 143.0,
+  "pancreas_HU": 80.0,
+  "pancreas_fat": 0.0452762717729842,
+  "z_mm": 2.5
+ },
+ {
+  "case": "PanTS_00000738",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 41.0,
+  "pancreas_HU": 12.0,
+  "pancreas_fat": 0.23628587804770512,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000247",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 31.0,
+  "pancreas_HU": 41.0,
+  "pancreas_fat": 0.17112303520979882,
+  "z_mm": 0.8000019788742065
+ },
+ {
+  "case": "PanTS_00000193",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 179.0,
+  "pancreas_HU": 114.0,
+  "pancreas_fat": 0.005779718161055264,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000185",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 276.0,
+  "pancreas_HU": 92.0,
+  "pancreas_fat": 0.003062852736755304,
+  "z_mm": 1.25
+ },
+ {
+  "case": "PanTS_00000807",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 42.0,
+  "pancreas_HU": 35.0,
+  "pancreas_fat": 0.1605361705106219,
+  "z_mm": 0.800000011920929
+ },
+ {
+  "case": "PanTS_00000593",
+  "manifest_phase": "Arterial",
+  "aorta_HU": 313.0,
+  "pancreas_HU": 93.0,
+  "pancreas_fat": 0.017607630832688837,
+  "z_mm": 1.0
+ },
+ {
+  "case": "PanTS_00000213",
+  "manifest_phase": "Non-contrast",
+  "aorta_HU": 176.0,
+  "pancreas_HU": 77.0,
+  "pancreas_fat": 0.014790102863497358,
+  "z_mm": 2.5
+ }
+]

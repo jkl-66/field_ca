@@ -1,0 +1,41 @@
+# fieldca site configuration. Copy to configs/site.yaml (gitignored; never commit it) and fill in the values for your cluster.
+# scripts/launch.sh --site configs/site.yaml ... reads everything cluster-specific from here; nothing is hard-coded in the repo.
+roots:
+  data_root: /path/to/data_root        # ONE root holding all inputs (layout below and in README "Run")
+  work_root: /path/to/work_root        # shared outputs that are reused across runs (hosts/HOSTS.json, calib_rebuilt/)
+  scratch: /tmp                        # node-local scratch (inference symlinks; nnU-Net temporary files)
+  shared_fs: /path/to/shared_fs        # optional: prefix that node-local scratch must NOT resolve into
+# Expected layout under data_root (defaults; any entry can be overridden in inputs: below, absolute or data_root-relative):
+#   PanTS/ImageTr/<case_id>/ct.nii.gz                    official PanTS TRAIN images           (generation, fine-tune)
+#   PanTS/LabelTr/<case_id>/combined_labels.nii.gz       official PanTS TRAIN labels           (generation, fine-tune)
+#   PanTS/ImageTe/<case_id>/ct.nii.gz                    official PanTS TEST images            (evaluation only)
+#   PanTS/LabelTe/<case_id>/combined_labels.nii.gz       official PanTS TEST labels            (evaluation only)
+#   PanTS/metadata.xlsx                                  official PanTS metadata
+#   pants_official/model/                                plans.json, dataset.json, dataset_fingerprint.json, fold_all/checkpoint_final.pth
+#   pants_official/code/                                 official PanTS nnU-Net fork (nnunetv2/custom_code/nnUNetTrainerPanCrop.py)
+#   splits/TEST_SET.json, splits/NORMAL_ALL.json         copy from assets/splits/ (case ids; paths are resolved per run)
+#   difftumor/source/                                    DiffTumor @ pinned commit (only for the difftumor interior)
+#   difftumor/weights/AutoencoderModel.ckpt              DiffTumor autoencoder              (python scripts/difftumor_fetch.py --fetch)
+#   difftumor/assets/pancreas_noearly.pt                 DiffTumor pancreas diffusion model (python scripts/difftumor_fetch.py --fetch)
+#   torch_cache/hub/checkpoints/vgg16-397923af.pth       torchvision VGG16 (LPIPS inside DiffTumor; fetched by the same script)
+python: /path/to/env/bin/python        # interpreter used on the compute nodes (numpy scipy nibabel pyyaml scikit-image
+                                       # torch nnunetv2); also used by launch.sh for the preflight
+env_activate: ""                       # optional shell line run first in every job, e.g. "module load cuda/12.1" or
+                                       # "source /path/to/conda.sh && conda activate fieldca"
+generator:
+  profile: v1                          # v1 = this release (DiffTumor interior); c = development state (field interior)
+  grow_tasks: 64                       # grow array size (slots are sharded slot % N); --pilot always uses 4
+  render_tasks: 16                     # render array size; --pilot always uses 1
+slurm:
+  account: ""                          # --account (empty: not passed)
+  qos: ""                              # --qos (empty: not passed)
+  partition_cpu: cpu                   # partition for CPU stages
+  partition_gpu: gpu                   # partition for GPU stages (render with DiffTumor, fine-tune, inference)
+  gpu_gres: "gpu:1"                    # --gres for GPU jobs, e.g. "gpu:a100:1"
+  array_max: 8                         # max simultaneously running tasks per array
+  max_jobs: 16                         # QOS job limit: launch refuses to submit if queued + new jobs (array tasks counted) exceed it
+  extra_directives: []                 # any further "#SBATCH ..." lines, e.g. ["--constraint=a100", "--exclude=node12"]
+  resources:                           # optional per-stage overrides {cpus, mem, time}; defaults in scripts/launch.py
+    ft_train: {time: "72:00:00"}
+    # grow: {cpus: 8, mem: 64G, time: "12:00:00"}
+inputs: {}                             # optional overrides of any default location (see fieldca/site.py DEFAULTS)

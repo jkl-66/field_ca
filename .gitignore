@@ -1,0 +1,31 @@
+# site-specific configuration (paths, accounts)
+configs/site.yaml
+# data and outputs: never commit
+*.nii
+*.nii.gz
+*.npz
+*.npy
+*.pth
+*.pt
+*.ckpt
+*.b2nd
+*.h5
+work/
+runs/
+outputs/
+logs/
+*.log
+*.out
+*.err
+# patient images / large tables
+*.png
+*.jpg
+!docs/figures/*.svg
+MANIFEST.csv
+MANIFEST.json
+!assets/calib/MANIFEST.json
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/

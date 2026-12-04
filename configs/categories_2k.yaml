@@ -1,0 +1,20 @@
+# C7 first generation (2k): geometry x attenuation. Geometry quotas are the agreed enrichment (see docs/DESIGN.md
+# "Quotas and weights"). Inside every geometry quota the plan (fieldca.gen.plan_c7) splits FIRST by phase with the TRAIN
+# tumour-lesion phase mix of that grade (not the healthy-host mix), THEN by attenuation class with p(class | phase, grade,
+# size) from TRAIN (pooled only within the phase; a class with < 10 TRAIN lesions in a phase is not generated there).
+# Every case carries a compensating sampling weight w = p_TRAIN(phase, grade, class) / p_SYN(phase, grade, class)
+# (tiny lesions x tiny_weight) so the effective prevalence used in fine-tuning is TRAIN's.
+version: c7-2k-v1
+seed: 20261203
+tiny_weight: 3
+host_cap_factor: 2          # a host may be first choice for at most ceil(host_cap_factor * N / N_hosts) slots
+geometry:
+  none_tiny:    {kind: none,  size_bin: tiny,  size_ml: [0.05, 0.5], n: 400}
+  none_small:   {kind: none,  size_bin: small, size_ml: [0.5, 2.0],  n: 200}
+  none_large:   {kind: none,  size_bin: large, size_ml: [2.0, null], n: 300}
+  abut_CA:      {kind: touch, target: CA,   depth: abut,   n: 150}
+  abut_SMA:     {kind: touch, target: SMA,  depth: abut,   n: 150}
+  abut_veins:   {kind: touch, target: vein, depth: abut,   n: 350}
+  encase_CA:    {kind: touch, target: CA,   depth: encase, n: 120}
+  encase_SMA:   {kind: touch, target: SMA,  depth: encase, n: 80, size_from: encase_CA}   # TRAIN encase_SMA n=4 < 10: arterial pool
+  encase_veins: {kind: touch, target: vein, depth: encase, n: 150}

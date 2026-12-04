@@ -1,0 +1,458 @@
+{
+ "note": "151 tumour cases of the official PanTS test split (ImageTe / LabelTe); final evaluation only",
+ "cases": [
+  {
+   "case_id": "PanTS_00009001"
+  },
+  {
+   "case_id": "PanTS_00009005"
+  },
+  {
+   "case_id": "PanTS_00009008"
+  },
+  {
+   "case_id": "PanTS_00009009"
+  },
+  {
+   "case_id": "PanTS_00009010"
+  },
+  {
+   "case_id": "PanTS_00009020"
+  },
+  {
+   "case_id": "PanTS_00009027"
+  },
+  {
+   "case_id": "PanTS_00009037"
+  },
+  {
+   "case_id": "PanTS_00009041"
+  },
+  {
+   "case_id": "PanTS_00009056"
+  },
+  {
+   "case_id": "PanTS_00009061"
+  },
+  {
+   "case_id": "PanTS_00009067"
+  },
+  {
+   "case_id": "PanTS_00009075"
+  },
+  {
+   "case_id": "PanTS_00009079"
+  },
+  {
+   "case_id": "PanTS_00009084"
+  },
+  {
+   "case_id": "PanTS_00009087"
+  },
+  {
+   "case_id": "PanTS_00009097"
+  },
+  {
+   "case_id": "PanTS_00009119"
+  },
+  {
+   "case_id": "PanTS_00009121"
+  },
+  {
+   "case_id": "PanTS_00009127"
+  },
+  {
+   "case_id": "PanTS_00009135"
+  },
+  {
+   "case_id": "PanTS_00009143"
+  },
+  {
+   "case_id": "PanTS_00009151"
+  },
+  {
+   "case_id": "PanTS_00009152"
+  },
+  {
+   "case_id": "PanTS_00009157"
+  },
+  {
+   "case_id": "PanTS_00009158"
+  },
+  {
+   "case_id": "PanTS_00009161"
+  },
+  {
+   "case_id": "PanTS_00009168"
+  },
+  {
+   "case_id": "PanTS_00009169"
+  },
+  {
+   "case_id": "PanTS_00009174"
+  },
+  {
+   "case_id": "PanTS_00009180"
+  },
+  {
+   "case_id": "PanTS_00009181"
+  },
+  {
+   "case_id": "PanTS_00009182"
+  },
+  {
+   "case_id": "PanTS_00009188"
+  },
+  {
+   "case_id": "PanTS_00009191"
+  },
+  {
+   "case_id": "PanTS_00009192"
+  },
+  {
+   "case_id": "PanTS_00009199"
+  },
+  {
+   "case_id": "PanTS_00009222"
+  },
+  {
+   "case_id": "PanTS_00009227"
+  },
+  {
+   "case_id": "PanTS_00009237"
+  },
+  {
+   "case_id": "PanTS_00009258"
+  },
+  {
+   "case_id": "PanTS_00009259"
+  },
+  {
+   "case_id": "PanTS_00009265"
+  },
+  {
+   "case_id": "PanTS_00009281"
+  },
+  {
+   "case_id": "PanTS_00009286"
+  },
+  {
+   "case_id": "PanTS_00009287"
+  },
+  {
+   "case_id": "PanTS_00009290"
+  },
+  {
+   "case_id": "PanTS_00009292"
+  },
+  {
+   "case_id": "PanTS_00009299"
+  },
+  {
+   "case_id": "PanTS_00009301"
+  },
+  {
+   "case_id": "PanTS_00009304"
+  },
+  {
+   "case_id": "PanTS_00009308"
+  },
+  {
+   "case_id": "PanTS_00009313"
+  },
+  {
+   "case_id": "PanTS_00009317"
+  },
+  {
+   "case_id": "PanTS_00009319"
+  },
+  {
+   "case_id": "PanTS_00009321"
+  },
+  {
+   "case_id": "PanTS_00009325"
+  },
+  {
+   "case_id": "PanTS_00009329"
+  },
+  {
+   "case_id": "PanTS_00009338"
+  },
+  {
+   "case_id": "PanTS_00009341"
+  },
+  {
+   "case_id": "PanTS_00009342"
+  },
+  {
+   "case_id": "PanTS_00009347"
+  },
+  {
+   "case_id": "PanTS_00009366"
+  },
+  {
+   "case_id": "PanTS_00009367"
+  },
+  {
+   "case_id": "PanTS_00009370"
+  },
+  {
+   "case_id": "PanTS_00009371"
+  },
+  {
+   "case_id": "PanTS_00009373"
+  },
+  {
+   "case_id": "PanTS_00009375"
+  },
+  {
+   "case_id": "PanTS_00009382"
+  },
+  {
+   "case_id": "PanTS_00009383"
+  },
+  {
+   "case_id": "PanTS_00009385"
+  },
+  {
+   "case_id": "PanTS_00009386"
+  },
+  {
+   "case_id": "PanTS_00009407"
+  },
+  {
+   "case_id": "PanTS_00009408"
+  },
+  {
+   "case_id": "PanTS_00009421"
+  },
+  {
+   "case_id": "PanTS_00009423"
+  },
+  {
+   "case_id": "PanTS_00009435"
+  },
+  {
+   "case_id": "PanTS_00009445"
+  },
+  {
+   "case_id": "PanTS_00009449"
+  },
+  {
+   "case_id": "PanTS_00009457"
+  },
+  {
+   "case_id": "PanTS_00009459"
+  },
+  {
+   "case_id": "PanTS_00009460"
+  },
+  {
+   "case_id": "PanTS_00009464"
+  },
+  {
+   "case_id": "PanTS_00009470"
+  },
+  {
+   "case_id": "PanTS_00009473"
+  },
+  {
+   "case_id": "PanTS_00009478"
+  },
+  {
+   "case_id": "PanTS_00009483"
+  },
+  {
+   "case_id": "PanTS_00009495"
+  },
+  {
+   "case_id": "PanTS_00009504"
+  },
+  {
+   "case_id": "PanTS_00009506"
+  },
+  {
+   "case_id": "PanTS_00009510"
+  },
+  {
+   "case_id": "PanTS_00009517"
+  },
+  {
+   "case_id": "PanTS_00009518"
+  },
+  {
+   "case_id": "PanTS_00009520"
+  },
+  {
+   "case_id": "PanTS_00009523"
+  },
+  {
+   "case_id": "PanTS_00009528"
+  },
+  {
+   "case_id": "PanTS_00009534"
+  },
+  {
+   "case_id": "PanTS_00009544"
+  },
+  {
+   "case_id": "PanTS_00009545"
+  },
+  {
+   "case_id": "PanTS_00009551"
+  },
+  {
+   "case_id": "PanTS_00009562"
+  },
+  {
+   "case_id": "PanTS_00009567"
+  },
+  {
+   "case_id": "PanTS_00009569"
+  },
+  {
+   "case_id": "PanTS_00009578"
+  },
+  {
+   "case_id": "PanTS_00009584"
+  },
+  {
+   "case_id": "PanTS_00009605"
+  },
+  {
+   "case_id": "PanTS_00009608"
+  },
+  {
+   "case_id": "PanTS_00009612"
+  },
+  {
+   "case_id": "PanTS_00009613"
+  },
+  {
+   "case_id": "PanTS_00009620"
+  },
+  {
+   "case_id": "PanTS_00009622"
+  },
+  {
+   "case_id": "PanTS_00009635"
+  },
+  {
+   "case_id": "PanTS_00009640"
+  },
+  {
+   "case_id": "PanTS_00009641"
+  },
+  {
+   "case_id": "PanTS_00009649"
+  },
+  {
+   "case_id": "PanTS_00009652"
+  },
+  {
+   "case_id": "PanTS_00009659"
+  },
+  {
+   "case_id": "PanTS_00009666"
+  },
+  {
+   "case_id": "PanTS_00009687"
+  },
+  {
+   "case_id": "PanTS_00009726"
+  },
+  {
+   "case_id": "PanTS_00009731"
+  },
+  {
+   "case_id": "PanTS_00009739"
+  },
+  {
+   "case_id": "PanTS_00009752"
+  },
+  {
+   "case_id": "PanTS_00009760"
+  },
+  {
+   "case_id": "PanTS_00009765"
+  },
+  {
+   "case_id": "PanTS_00009766"
+  },
+  {
+   "case_id": "PanTS_00009768"
+  },
+  {
+   "case_id": "PanTS_00009769"
+  },
+  {
+   "case_id": "PanTS_00009780"
+  },
+  {
+   "case_id": "PanTS_00009781"
+  },
+  {
+   "case_id": "PanTS_00009784"
+  },
+  {
+   "case_id": "PanTS_00009787"
+  },
+  {
+   "case_id": "PanTS_00009788"
+  },
+  {
+   "case_id": "PanTS_00009790"
+  },
+  {
+   "case_id": "PanTS_00009797"
+  },
+  {
+   "case_id": "PanTS_00009818"
+  },
+  {
+   "case_id": "PanTS_00009821"
+  },
+  {
+   "case_id": "PanTS_00009824"
+  },
+  {
+   "case_id": "PanTS_00009826"
+  },
+  {
+   "case_id": "PanTS_00009832"
+  },
+  {
+   "case_id": "PanTS_00009838"
+  },
+  {
+   "case_id": "PanTS_00009862"
+  },
+  {
+   "case_id": "PanTS_00009868"
+  },
+  {
+   "case_id": "PanTS_00009882"
+  },
+  {
+   "case_id": "PanTS_00009885"
+  },
+  {
+   "case_id": "PanTS_00009887"
+  },
+  {
+   "case_id": "PanTS_00009892"
+  },
+  {
+   "case_id": "PanTS_00009894"
+  },
+  {
+   "case_id": "PanTS_00009896"
+  },
+  {
+   "case_id": "PanTS_00009897"
+  },
+  {
+   "case_id": "PanTS_00009901"
+  }
+ ]
+}

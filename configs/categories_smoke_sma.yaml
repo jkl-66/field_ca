@@ -1,0 +1,12 @@
+# smoke supplement: the two SMA paths (hypo abut / hypo encase, Arterial) re-planned after the plan_c7 location fix
+# (encase_SMA location from its own cell). Run smoke_v2 drew a tail region for both SMA slots (see docs/DESIGN.md 17, 25).
+version: c7-smoke-sma-v1
+seed: 20261205
+tiny_weight: 3
+host_cap_factor: 2
+force_class:
+  abut_SMA_art:      {class: hypo,  phase: Arterial}
+  encase_SMA_art:    {class: hypo,  phase: Arterial}
+geometry:
+  abut_SMA_art:      {kind: touch, target: SMA,  depth: abut,   n: 1}
+  encase_SMA_art:    {kind: touch, target: SMA,  depth: encase, n: 1, size_from: encase_CA}

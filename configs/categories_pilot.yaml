@@ -1,0 +1,29 @@
+# pilot (2026-12-04): the smoke paths with n = 3 each (30 slots), run before any scale-up for visual QC (scripts/visqc.py),
+# the interior A/B (difftumor vs field on the same masks) and the model-response realism test (scripts/realism.py).
+# Inference only, no fine-tune. Same forced class x phase per path as categories_smoke.yaml.
+version: c7-pilot-v3
+seed: 20261206
+tiny_weight: 3
+host_cap_factor: 2
+force_class:
+  none_tiny_nc:      {class: cyst,  phase: Non-contrast}
+  none_tiny_ven:     {class: cyst,  phase: Venous}
+  none_large_ven:    {class: iso,   phase: Venous}
+  abut_SMA_art:      {class: hypo,  phase: Arterial}
+  abut_veins_nc:     {class: iso,   phase: Non-contrast}
+  abut_CA_ven:       {class: hyper, phase: Venous}
+  abut_veins_ven:    {class: hyper, phase: Venous}
+  encase_SMA_art:    {class: hypo,  phase: Arterial}
+  encase_CA_nc:      {class: iso,   phase: Non-contrast}
+  encase_veins_ven:  {class: iso,   phase: Venous}
+geometry:
+  none_tiny_nc:      {kind: none,  size_bin: tiny,  size_ml: [0.05, 0.5], n: 3}
+  none_tiny_ven:     {kind: none,  size_bin: tiny,  size_ml: [0.05, 0.5], n: 3}
+  none_large_ven:    {kind: none,  size_bin: large, size_ml: [2.0, null], n: 3}
+  abut_SMA_art:      {kind: touch, target: SMA,  depth: abut,   n: 3}
+  abut_veins_nc:     {kind: touch, target: vein, depth: abut,   n: 3}
+  abut_CA_ven:       {kind: touch, target: CA,   depth: abut,   n: 3}
+  abut_veins_ven:    {kind: touch, target: vein, depth: abut,   n: 3}
+  encase_SMA_art:    {kind: touch, target: SMA,  depth: encase, n: 3, size_from: encase_CA}
+  encase_CA_nc:      {kind: touch, target: CA,   depth: encase, n: 3}
+  encase_veins_ven:  {kind: touch, target: vein, depth: encase, n: 3}
