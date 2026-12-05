@@ -44,7 +44,7 @@ Edit `configs/site.yaml`:
 | `slurm.partition_cpu`, `slurm.partition_gpu` | partition names (`sinfo` lists them) |
 | `slurm.gpu_gres` | GPU request, e.g. `gpu:1` or `gpu:a100:1` |
 | `slurm.max_jobs` | how many jobs you may have queued at once |
-| `generator.grow_tasks`, `generator.render_tasks` | array sizes; their sum plus about 10 must stay below `slurm.max_jobs` |
+| `generator.grow_tasks`, `generator.render_tasks` | array sizes; launch refuses to submit when your queued jobs + grow_tasks + render_tasks + 9 exceed `slurm.max_jobs` |
 | `slurm.resources.ft_train.time` | the longest wall time the GPU partition allows, e.g. `"72:00:00"` |
 
 nnunetv2 should be the version of the official fork. The safest way is to install the fork itself after step 2:
@@ -80,9 +80,10 @@ If the dataset lives elsewhere, do not move it: set the locations under `inputs:
 bash scripts/launch.sh --site configs/site.yaml --out runs/pilot --pilot --finetune --dry-run
 ```
 
-Every line must say `OK`. A `MISSING` or `BAD` line names the expected location and the source. Fix and repeat.
+Every check line must say `OK` (`INFO` lines only report counts) and the last line must be `PREFLIGHT PASSED`. A `MISSING`
+or `BAD` line names the expected location and how to get the file. Fix and repeat.
 
-## Step 4. Pilot (15 lesions, then a 20-iteration fine-tune smoke)
+## Step 4. Pilot (15 lesions, then a fine-tune smoke of 3 epochs x 7 iterations)
 
 ```bash
 bash scripts/launch.sh --site configs/site.yaml --out runs/pilot --pilot --finetune --ft-smoke
@@ -109,7 +110,7 @@ Monitor:
 ```bash
 bash scripts/status.sh runs/gen2k
 squeue -u $USER
-tail -n 50 runs/gen2k/_logs/<job name>_<job id>.out
+tail -n 50 runs/gen2k/_logs/<job name>_<job id>.out              # array stages: <job name>_<array job id>_<task>.out
 ```
 
 ## Step 6. When something stops
@@ -121,7 +122,10 @@ tail -n 50 runs/gen2k/_logs/<job name>_<job id>.out
   launch command again. Training resumes from `checkpoint_latest.pth` (written every 10 epochs) and the log prints
   `RESUME from ... at epoch N of 1000`. Repeat until `status.sh` shows `trained yes` for both arms.
 * `job budget: ... > slurm.max_jobs`: lower `generator.grow_tasks` / `generator.render_tasks` or wait for the queue.
-* The cohort report in v1 does not block the chain; per-case QC does (a failing case is not exported).
+* Per-case QC never blocks the chain: a case that fails a hard check is simply not exported. The cohort report is
+  report-only in v1; `fc_finish` fails only if no case passed QC.
+* `jobs of the previous launch of this run are still in the queue`: launch refuses to re-submit while any job of the
+  previous launch of the same `--out` is pending or running (it would run twice). Wait, or `scancel` those jobs, then re-run.
 
 ## Step 7. Results
 

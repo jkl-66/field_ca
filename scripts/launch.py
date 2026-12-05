@@ -7,10 +7,11 @@
                (official code) -> patient-level evaluation; then the paired FT_SYN vs FT_REAL comparison
   --finetune-only --synthetic DIR   the fine-tune chain on an existing exported synthetic dataset (DIR/MANIFEST.json)
   --pilot      the 15-slot pilot config (configs/categories_pilot_v1.yaml) instead of --config
-  --ft-smoke   fine-tune / inference / evaluation smoke: 4 real + 3 synthetic cases, 20 iterations, 3 test cases
+  --ft-smoke   fine-tune / inference / evaluation smoke: 4 real + 3 synthetic cases, 3 epochs x 7 iterations (checkpoint_latest
+               written every epoch), 2 test + 1 normal case
   --calibrate  rebuild the TRAIN calibration JSONs from PanTS TRAIN into <work_root>/calib_rebuilt (see assets/calib/MANIFEST.json)
   --dry-run    preflight and write the job scripts, submit nothing
-Re-running the same command resumes: every stage skips finished work (plan present, slots grown or rejected, cases
+Re-running the same command resumes (refused while jobs of the previous launch are still queued): every stage skips finished work (plan present, slots grown or rejected, cases
 rendered, dataset exported, nnU-Net folders prepared / preprocessed, checkpoint_final present, predictions present).
 Everything site-specific comes from the site yaml (configs/site.example.yaml)."""
 import argparse, hashlib, json, os, shlex, subprocess, sys
@@ -108,14 +109,15 @@ def preflight(a, site, needs_difftumor, needs_ft):
         from fieldca.train import ft_official as FT
         om, oc = site.inp('official_model'), site.inp('official_code')
         for f in ('plans.json', 'dataset.json', 'dataset_fingerprint.json'):
-            check('pants_official/model/' + f, om / f, hint='official full-PanTS nnU-Net release')
+            check('pants_official/model/' + f, om / f, hint='python scripts/pants_official_fetch.py --fetch')
         ck = om / 'fold_all' / 'checkpoint_final.pth'
         if a.skip_sha:
             check('official checkpoint (sha skipped)', ck)
         else:
-            check('official checkpoint sha256', ck, ok=lambda p: FT.sha(p) == FT.CK_SHA, hint='expected sha256 %s' % FT.CK_SHA)
+            check('official checkpoint sha256', ck, ok=lambda p: FT.sha(p) == FT.CK_SHA,
+                  hint='expected sha256 %s; python scripts/pants_official_fetch.py --fetch' % FT.CK_SHA)
         check('pants_official/code custom_code', oc / 'nnunetv2' / 'custom_code' / 'nnUNetTrainerPanCrop.py',
-              hint='official PanTS nnU-Net fork (nnunetv2 with custom_code)')
+              hint='python scripts/pants_official_fetch.py --fetch (official PanTS nnU-Net fork)')
         check('PanTS/ImageTe', site.inp('pants_images_test'), hint='official test images (evaluation only)')
         check('PanTS/LabelTe', site.inp('pants_labels_test'), hint='official test labels (evaluation only)')
         check('splits/TEST_SET.json', site.inp('test_set'), hint='cp assets/splits/TEST_SET.json <data_root>/splits/')
@@ -203,8 +205,9 @@ def finetune(ch, a, site, after, syn_dir, ftroot):
     raw, pre, res, pred = ftroot / 'nnUNet_raw', ftroot / 'nnUNet_preprocessed', ftroot / 'nnUNet_results', ftroot / 'pred'
     ftm = '{py} -B -u -m fieldca.train.ft_official'
     lim = ' --limit_real 4 --limit_syn 3 --n_monitor 1' if smoke else ' --n_monitor %d' % ft['n_monitor']
-    tr_extra = ' --iters_per_epoch 20 --val_iters 2' if smoke else ''
-    epochs = 1 if smoke else int(a.epochs or ft['epochs'])
+    # smoke: 3 epochs x 7 iterations (21), checkpoint_latest after every epoch, so the resume path is exercised too
+    tr_extra = ' --iters_per_epoch 7 --val_iters 2 --save_every 1' if smoke else ''
+    epochs = 3 if smoke else int(a.epochs or ft['epochs'])
     evals = {}
     for arm, did in (('FT_REAL', ft['dataset_id_real']), ('FT_SYN', ft['dataset_id_syn'])):
         if smoke: did += 10                               # separate nnU-Net dataset ids for smoke runs (ids must stay < 1000)
@@ -282,6 +285,14 @@ def main():
     rs = write_site(site, ov, run / '_site' / 'site.resolved.yaml')
     os.environ['FIELDCA_SITE'] = str(rs)
     import importlib; site._CFG = None; importlib.reload(site)
+    # resume safety: a stage of this run that is still queued or running would be submitted a second time
+    if (run / 'LAUNCH.json').exists() and not a.dry:
+        ids = [j for _, j, _ in json.loads((run / 'LAUNCH.json').read_text()).get('jobs', []) if str(j).isdigit()]
+        live = subprocess.run(['squeue', '-h', '-o', '%i %j %T', '-j', ','.join(ids)], capture_output=True, text=True).stdout.split('\n') if ids else []
+        live = [x for x in live if x.strip()]
+        if live:
+            sys.exit('jobs of the previous launch of this run are still in the queue; wait for them (or scancel them) and '
+                     're-run:\n  ' + '\n  '.join(live))
     ch = Chain(a.dry, site, run, smoke=a.ft_smoke)
     print('SUBMIT  run %s  (job scripts in %s, logs in %s)' % (run, run / '_slurm', run / '_logs'))
     if a.calibrate:

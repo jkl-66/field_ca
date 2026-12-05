@@ -25,6 +25,7 @@ MODEL_FILES = {                                                     # path -> sh
 CODE_COMMIT = '24a7ab3ff773c7e7dbeab2e5a574329b118810fe'
 CODE_URL = 'https://codeload.github.com/edomerli/nnUNet-PanTS-regions/zip/' + CODE_COMMIT
 CODE_MARK = 'nnunetv2/custom_code'                                  # must exist in the fork
+CODE_PART = 'FETCH_IN_PROGRESS'                                     # marker of an interrupted unpack
 
 
 def sha256(p):
@@ -50,17 +51,23 @@ def get(url, dst):
 
 
 def get_code(dst):
+    """Unpack the pinned GitHub archive straight into dst (top-level folder stripped); nothing is deleted."""
     req = urllib.request.Request(CODE_URL, headers={'User-Agent': 'fieldca-fetch'})
     with urllib.request.urlopen(req, timeout=120) as r:
         z = zipfile.ZipFile(io.BytesIO(r.read()))
-    tmp = dst.with_name(dst.name + '.part')
-    if tmp.exists(): shutil.rmtree(tmp)
-    z.extractall(tmp)
-    top = [p for p in tmp.iterdir()]
-    assert len(top) == 1 and top[0].is_dir(), 'unexpected archive layout'
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    top[0].rename(dst); shutil.rmtree(tmp)
-    (dst / 'FETCHED_COMMIT').write_text(CODE_COMMIT + '\n')
+    tops = {n.split('/', 1)[0] for n in z.namelist()}
+    assert len(tops) == 1, 'unexpected archive layout'
+    dst.mkdir(parents=True, exist_ok=True)
+    (dst / CODE_PART).write_text(CODE_COMMIT + '\n')            # present = unpack not finished
+    for info in z.infolist():
+        rel = info.filename.split('/', 1)[1] if '/' in info.filename else ''
+        if not rel or rel.startswith('/') or '..' in Path(rel).parts: continue
+        out = dst / rel
+        if info.is_dir():
+            out.mkdir(parents=True, exist_ok=True); continue
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with z.open(info) as src, open(out, 'wb') as f: shutil.copyfileobj(src, f)
+    (dst / CODE_PART).replace(dst / 'FETCHED_COMMIT')               # renamed only after the last file is written
 
 
 def main(mode):
@@ -73,9 +80,10 @@ def main(mode):
         st = 'MISSING' if not p.exists() else ('OK' if sha256(p) == h else 'BAD-SHA')
         bad += st != 'OK'
         print('%-8s official_model/%s  %s%s' % (st, rel, p, '' if st == 'OK' else '   (source: %s)' % (HF_URL + rel)))
-    if not oc.exists() and mode == '--fetch':
+    if (not oc.exists() or (oc / CODE_PART).exists()) and mode == '--fetch':
         print('FETCH  ', 'official_code', '<-', CODE_URL, flush=True); get_code(oc)
-    st = 'MISSING' if not oc.exists() else ('OK' if (oc / CODE_MARK).is_dir() else 'BAD (no %s)' % CODE_MARK)
+    st = ('MISSING' if not oc.exists() else 'BAD (unpack interrupted; run --fetch again)' if (oc / CODE_PART).exists()
+          else 'OK' if (oc / CODE_MARK).is_dir() else 'BAD (no %s)' % CODE_MARK)
     bad += st != 'OK'
     print('%-8s official_code  %s%s' % (st, oc, '' if st == 'OK' else '   (source: %s)' % CODE_URL))
     sys.exit(1 if bad else 0)

@@ -90,7 +90,7 @@ bash scripts/launch.sh --site configs/site.yaml --config configs/categories_2k.y
 bash scripts/launch.sh --site configs/site.yaml --config configs/categories_2k.yaml --out runs/gen2k --finetune [--epochs N]
 # fine-tune only, on an existing exported synthetic dataset
 bash scripts/launch.sh --site configs/site.yaml --out runs/ft --finetune-only --synthetic runs/gen2k/dataset
-# smoke of the fine-tune / inference / evaluation chain (4 real + 3 synthetic cases, 20 iterations, 3 test cases)
+# smoke of the fine-tune / inference / evaluation chain (4 real + 3 synthetic cases, 3 epochs x 7 iterations, 2 test + 1 normal case)
 bash scripts/launch.sh --site configs/site.yaml --out runs/pilot --pilot --finetune --ft-smoke
 # progress, per stage, with failures
 bash scripts/status.sh runs/gen2k

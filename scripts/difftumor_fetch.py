@@ -5,9 +5,10 @@ Everything lands at the site locations (defaults under <data_root>):
   difftumor/weights/AutoencoderModel.ckpt                                downloaded (Hugging Face)
   torch_cache/hub/checkpoints/vgg16-397923af.pth                          downloaded (torchvision)
 Nothing is built: the files are used as downloaded; every file is checked (Git blob sha1 / sha256) after download.
-Existing files are verified, never overwritten.
+Existing files are verified, never overwritten. HF_ENDPOINT (e.g. a Hugging Face mirror) replaces https://huggingface.co in
+the two Hugging Face URLs, as in scripts/pants_official_fetch.py.
 usage: python scripts/difftumor_fetch.py --check | --fetch"""
-import hashlib, sys, urllib.request
+import hashlib, os, sys, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -27,12 +28,18 @@ def blob(p):
     return hashlib.sha1(('blob %d' % len(d)).encode() + bytes([0]) + d).hexdigest()
 
 
+def hf(url):
+    """Hugging Face URL through $HF_ENDPOINT when set (mirror); other URLs unchanged."""
+    ep = os.environ.get('HF_ENDPOINT', '').rstrip('/')
+    return ep + url[len('https://huggingface.co'):] if ep and url.startswith('https://huggingface.co/') else url
+
+
 def items():
     src = site.inp('difftumor_source')
     for rel, size, g in MF.SOURCE_FILES:
         yield 'difftumor_source/' + rel, src / rel, MF.SOURCE_URL + rel, (lambda p, g=g: blob(p) == g)
     for key, (h, url, _) in MF.WEIGHTS.items():
-        yield key, site.inp(key), url, (lambda p, h=h: sha256(p) == h)
+        yield key, site.inp(key), hf(url), (lambda p, h=h: sha256(p) == h)
 
 
 def get(url, dst):

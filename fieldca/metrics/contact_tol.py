@@ -17,7 +17,7 @@ from scipy import ndimage as ndi
 from fieldca.metrics import angle_metrics as am
 from fieldca.metrics import interface as IV
 from fieldca import site as _site
-R8 = _site.inp('eval_root')
+R8 = _site.opt('eval_root')     # optional legacy input
 TE = _site.inp('test_set').parent
 ARMS = ('BASEA', 'C0', 'C3', 'C4', 'C5', 'C6', 'S7a')
 TOL, STRICT = 1.5, 2.0

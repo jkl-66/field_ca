@@ -26,8 +26,8 @@ from scipy.spatial import cKDTree
 from fieldca import site as _site
 from fieldca.calib import stations as TG
 am = TG.am
-R8, TE = _site.inp('eval_root'), _site.inp('test_set').parent
-PRED = R8 / 'EVAL151_NOTTA_BASEA/predictions/NEW'
+R8, TE = _site.opt('eval_root'), _site.inp('test_set').parent     # eval_root: optional legacy input (test-prediction mode only)
+PRED = (R8 / 'EVAL151_NOTTA_BASEA/predictions/NEW') if R8 else None
 VES = {'CA': 5, 'SMA': 26, 'veins': 27}
 PANC = (17, 18, 19, 20); TUM = 28
 SHELL_MM, CORE_MM, OPEN_MM, MARGIN_MM, GAP_MM, FAR_MM = 2.0, 3.0, 3.0, 40.0, 3.0, 20.0

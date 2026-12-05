@@ -22,7 +22,7 @@ usage:
   python -m fieldca.train.ft_official prepare --arm FT_SYN --dataset_id 911 --raw RAW --syn DATASET_DIR [--n_monitor 30]
   python -m fieldca.train.ft_official preprocess --dataset_id 911 --raw RAW --pre PRE [--np 8]
   python -m fieldca.train.ft_official train --dataset_id 911 --raw RAW --pre PRE --results RES --epochs E [--lr 1e-3]
-                                         [--syn_share 0.25] [--seed 0]"""
+                                         [--syn_share 0.25] [--seed 0] [--save_every 10]"""
 import argparse, hashlib, json, os, shutil, sys, time, types
 from pathlib import Path
 
@@ -175,7 +175,7 @@ def train(a):
         if torch.cuda.is_available(): torch.cuda.synchronize()
         times.append(time.time() - t0); return r
     trainer.train_step = _timed
-    trainer.save_every = 10                      # checkpoint_latest.pth every 10 epochs (official: 50), for resume
+    trainer.save_every = a.save_every            # checkpoint_latest.pth every N epochs (default 10; official: 50), for resume
     trainer.initialize()
     out = Path(trainer.output_folder); out.mkdir(parents=True, exist_ok=True)
     latest = out / 'checkpoint_latest.pth'
@@ -207,7 +207,7 @@ def main():
     ap.add_argument('--epochs', type=int); ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--syn_share', type=float, default=0.25); ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--limit_real', type=int, default=0); ap.add_argument('--limit_syn', type=int, default=0)
-    ap.add_argument('--iters_per_epoch', type=int, default=0); ap.add_argument('--val_iters', type=int, default=None)
+    ap.add_argument('--save_every', type=int, default=10); ap.add_argument('--iters_per_epoch', type=int, default=0); ap.add_argument('--val_iters', type=int, default=None)
     a = ap.parse_args()
     {'prepare': prepare, 'preprocess': preprocess, 'train': train}[a.cmd](a)
 
