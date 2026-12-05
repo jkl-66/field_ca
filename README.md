@@ -163,7 +163,14 @@ Every location is resolved from the site yaml (`--site`, or `$FIELDCA_SITE`, or 
 ## Requirements
 Python 3.10, numpy, scipy, scikit-image, nibabel and PyYAML.
 
-* The render stage also needs PyTorch and the frozen DiffTumor source and weights (`inputs.difftumor_*`, `inputs.torch_home`).
+* The render stage also needs PyTorch and the frozen DiffTumor source and weights (`inputs.difftumor_*`, `inputs.torch_home`),
+  plus DiffTumor's own dependencies (pytorch_lightning, monai, einops, einops_exts, rotary_embedding_torch, torchvision and
+  the others its source imports; preflight imports the DiffTumor modules and names the first missing one). The launcher
+  renders on a GPU. `scripts/generate.py render --device cpu` also works (much slower): the DiffTumor source calls `.cuda()`
+  unconditionally (`ldm/ddpm/diffusion.py` on the autoencoder, `ldm/ddpm/ddim.py` on the schedule buffers), and our wrapper
+  redirects those calls to the requested device without modifying the DiffTumor files (`fieldca.render.difftumor_assets`
+  `build_on` / `buffers_on`). Same weights and seeds; the CPU random stream differs from CUDA, so CPU and GPU renders of
+  the same case are not identical.
   `docs/ASSETS.md` lists every external file: what it is, where to download it, its sha256 and its licence.
 * Fine-tuning and inference need nnunetv2, the official PanTS model folder (`inputs.official_model`) and its fork
   source (`inputs.official_code`).

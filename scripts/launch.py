@@ -129,6 +129,13 @@ def preflight(a, site, needs_difftumor, needs_ft):
     miss = r.stdout.strip() if r.returncode == 0 else 'python failed: ' + r.stderr.strip()[-200:]
     print('  %-8s %-34s %s' % ('OK' if not miss else 'MISSING', 'python modules', miss or ' '.join(mods)))
     bad += bool(miss)
+    if needs_difftumor:      # DiffTumor's own dependencies (pytorch_lightning, monai, einops, ...): import what the render path imports
+        from fieldca.render import difftumor_assets as DA
+        code = 'import sys; sys.path.insert(0, sys.argv[1]); import ldm.ddpm.diffusion, ldm.ddpm.ddim'
+        r = subprocess.run([py, '-c', code, str(DA.SOURCE)], capture_output=True, text=True)
+        err = '' if r.returncode == 0 else (r.stderr.strip().splitlines() or ['failed'])[-1][:200]
+        print('  %-8s %-34s %s' % ('OK' if not err else 'MISSING', 'DiffTumor imports', err or 'ldm.ddpm.diffusion, ldm.ddpm.ddim'))
+        bad += bool(err)
     print('PREFLIGHT %s (%d problem%s)' % ('PASSED' if not bad else 'FAILED', bad, '' if bad == 1 else 's'), flush=True)
     return bad == 0
 
