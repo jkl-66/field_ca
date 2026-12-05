@@ -287,9 +287,17 @@ def main():
     import importlib; site._CFG = None; importlib.reload(site)
     # resume safety: a stage of this run that is still queued or running would be submitted a second time
     if (run / 'LAUNCH.json').exists() and not a.dry:
-        ids = [j for _, j, _ in json.loads((run / 'LAUNCH.json').read_text()).get('jobs', []) if str(j).isdigit()]
-        live = subprocess.run(['squeue', '-h', '-o', '%i %j %T', '-j', ','.join(ids)], capture_output=True, text=True).stdout.split('\n') if ids else []
-        live = [x for x in live if x.strip()]
+        try:
+            jobs = json.loads((run / 'LAUNCH.json').read_text()).get('jobs', [])
+        except (OSError, ValueError, AttributeError):
+            jobs = []
+        ids = {str(e[1]) for e in jobs if isinstance(e, (list, tuple)) and len(e) >= 2 and str(e[1]).isdigit()}
+        # all of this user's queued jobs; %F = base job id (array parent = the id sbatch printed; the job id otherwise).
+        # Filtering here (not squeue -j) keeps ids that already left the queue from making squeue fail.
+        import getpass
+        q = subprocess.run(['squeue', '-h', '-u', getpass.getuser(), '-o', '%F %i %j %T'], capture_output=True, text=True)
+        if q.returncode: print('WARNING  squeue failed; cannot check for jobs of the previous launch:', q.stderr.strip())
+        live = [x for x in q.stdout.splitlines() if x.split() and x.split()[0] in ids] if ids else []
         if live:
             sys.exit('jobs of the previous launch of this run are still in the queue; wait for them (or scancel them) and '
                      're-run:\n  ' + '\n  '.join(live))
