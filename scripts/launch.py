@@ -281,11 +281,7 @@ def main():
     needs_dt = (prof == 'v1') and not a.ft_only and not a.calibrate
     if not preflight(a, site, needs_dt, needs_ft):
         sys.exit(1)
-    ov = resolve(site, run / '_site')
-    rs = write_site(site, ov, run / '_site' / 'site.resolved.yaml')
-    os.environ['FIELDCA_SITE'] = str(rs)
-    import importlib; site._CFG = None; importlib.reload(site)
-    # resume safety: a stage of this run that is still queued or running would be submitted a second time
+    # resume safety (checked before anything in the run is written: queued jobs read <run>/_site): a stage of this run that is still queued or running would be submitted a second time
     if (run / 'LAUNCH.json').exists() and not a.dry:
         try:
             jobs = json.loads((run / 'LAUNCH.json').read_text()).get('jobs', [])
@@ -301,6 +297,10 @@ def main():
         if live:
             sys.exit('jobs of the previous launch of this run are still in the queue; wait for them (or scancel them) and '
                      're-run:\n  ' + '\n  '.join(live))
+    ov = resolve(site, run / '_site')
+    rs = write_site(site, ov, run / '_site' / 'site.resolved.yaml')
+    os.environ['FIELDCA_SITE'] = str(rs)
+    import importlib; site._CFG = None; importlib.reload(site)
     ch = Chain(a.dry, site, run, smoke=a.ft_smoke)
     print('SUBMIT  run %s  (job scripts in %s, logs in %s)' % (run, run / '_slurm', run / '_logs'))
     if a.calibrate:
