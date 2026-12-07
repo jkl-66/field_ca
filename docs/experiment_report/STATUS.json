@@ -19,5 +19,15 @@
     "HOSTS.json contains no eligible hosts",
     "missing inputs.eval_root in resolved site configuration",
     "no export manifest"
-  ]
+  ],
+  "data_format": {
+    "source": "NPZ only",
+    "ct_dtype": "float32",
+    "ct_hu_status": "appears normalized, not raw HU",
+    "mask_shape": "(42, Z, Y, X)",
+    "mask_dtype": "int8",
+    "42_channel_names_confirmed": false,
+    "affine_origin_direction_confirmed": false,
+    "spacing_in_staged_converter": "1,1,1 (identity, not source-realistic)"
+  }
 }

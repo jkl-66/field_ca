@@ -28,3 +28,22 @@
 - The repository also expects official `PanTS_########` IDs for some upstream/test metadata.
 - Conversion key used by staged layout: `BDMAP_<same 8-digit number>.npz` -> `<staged>/<same BDMAP ID>/ct.nii.gz`
 - Mask key: `BDMAP_<same 8-digit number>_gt.npz` -> `<staged>/<same BDMAP ID>/combined_labels.nii.gz`
+
+## Verified NPZ format findings
+
+- CT arrays are `float32` and currently appear normalized, not raw HU. Example BDMAP_00000001: range approximately `-0.857369` to `2.328419`; BDMAP_00000002: approximately `-1.583913` to `1.726321`.
+- Mask arrays are `int8`, channel-first, shape `(42, Z, Y, X)` in observed examples.
+- The model's `labels_pants.yaml` has only 26 class names, so it does not directly map all 42 mask channels.
+- No affine, origin, direction, or real voxel spacing is stored inside the NPZ files themselves.
+- `PanTS_train.csv` / `metadata_pants.csv` contain per-case `shape` and `spacing`, but that metadata describes source/scanner volumes and does not provide a direction/origin affine. It may differ from the NPZ array shape after preprocessing/cropping/resampling.
+- Existing staged NIfTI conversion currently uses identity spacing `(1,1,1)` and no real direction. This is not reliable for nnU-Net or 3D field synthesis.
+
+## Information required to correct the conversion
+
+Please provide or add to the repository:
+
+1. The exact 42 label names in their NPZ channel index order, for channels `0..41`.
+2. The CT normalization formula used before NPZ creation, or the exact mean/std/clip/scale values.
+3. The NPZ axis order and the real voxel spacing/direction convention, ideally the NIfTI affine or a converter script.
+4. Whether each mask channel is aligned exactly with the CT array shape or needs transposition/resampling.
+5. Any official mapping from `BDMAP_*` IDs to `PanTS_*` IDs if they are not intended to be the same namespace.
