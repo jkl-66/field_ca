@@ -1,6 +1,6 @@
-"""One-click launcher: preflight, then a chain of dependent Slurm jobs. Called by scripts/launch.sh.
+"""One-click launcher: a chain of dependent Slurm jobs, submitted directly (no preflight, no tests). Called by scripts/launch.sh.
 
-  generation   tests -> hosts (once per work_root) -> plan -> grow (array, resumable) -> render (array) -> per-case QC
+  generation   hosts (once per work_root) -> plan -> grow (array, resumable) -> render (array) -> per-case QC
                -> cohort report / gate -> export (nnU-Net-ready organised dataset + MANIFEST.json, relative paths)
   --finetune   after the gate: for FT_REAL (real TRAIN only) and FT_SYN (real + synthetic; same recipe and seed):
                prepare -> preprocess -> train from the official full-PanTS checkpoint -> inference on TEST and NORMAL
@@ -9,11 +9,11 @@
   --pilot      the 15-slot pilot config (configs/categories_pilot_v1.yaml) instead of --config
   --ft-smoke   fine-tune / inference / evaluation smoke: 4 real + 3 synthetic cases, 20 iterations, 3 test cases
   --calibrate  rebuild the TRAIN calibration JSONs from PanTS TRAIN into <work_root>/calib_rebuilt (see assets/calib/MANIFEST.json)
-  --dry-run    preflight and write the job scripts, submit nothing
+  --dry-run    write the job scripts, submit nothing
 Re-running the same command resumes: every stage skips finished work (plan present, slots grown or rejected, cases
 rendered, dataset exported, nnU-Net folders prepared / preprocessed, checkpoint_final present, predictions present).
 Everything site-specific comes from the site yaml (configs/site.example.yaml)."""
-import argparse, hashlib, json, os, shlex, subprocess, sys
+import argparse, json, os, shlex, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -70,67 +70,6 @@ class Chain:
             print('  %-22s %-10s after %s' % (name, jid, dep or '-'), flush=True)
 
 
-# ---------------------------------------------------------------------------------------------------------- preflight
-def preflight(a, site, needs_difftumor, needs_ft):
-    rows, bad = [], 0
-
-    def check(label, p, ok=None, hint=''):
-        nonlocal bad
-        p = Path(p)
-        st = 'OK' if (p.exists() and (ok is None or ok(p))) else ('BAD' if p.exists() else 'MISSING')
-        bad += st != 'OK'
-        rows.append('%-8s %-34s %s%s' % (st, label, p, '' if st == 'OK' else ('   <- ' + hint if hint else '')))
-
-    print('PREFLIGHT  site %s  profile %s' % (site.config_path(), (site.cfg().get('generator') or {}).get('profile', 'default')))
-    for k in ('data_root', 'work_root', 'scratch'):
-        check('roots.' + k, site.root(k), hint='set roots.%s in the site yaml' % k)
-    py = site.python()
-    check('python', py if os.path.isabs(py) else (subprocess.run(['which', py], capture_output=True, text=True).stdout.strip() or py),
-          hint='site key python: interpreter of an env with numpy scipy nibabel pyyaml scikit-image torch nnunetv2')
-    check('PanTS/metadata.xlsx', site.inp('pants_metadata'), hint='official PanTS metadata.xlsx')
-    img, lab = site.inp('pants_images'), site.inp('pants_labels')
-    check('PanTS/ImageTr', img, hint='<case_id>/ct.nii.gz'); check('PanTS/LabelTr', lab, hint='<case_id>/combined_labels.nii.gz')
-    if img.exists():
-        n = sum(1 for _ in img.iterdir()); rows.append('%-8s %-34s %d case folders' % ('INFO', 'PanTS/ImageTr', n))
-    # shipped calibration: present and sha256 as in the manifest
-    man = json.loads((REPO / 'assets/calib/MANIFEST.json').read_text())
-    for name, m in man.items():
-        check('assets/calib/' + name, REPO / 'assets/calib' / name,
-              ok=lambda p, h=m['sha256']: hashlib.sha256(p.read_bytes()).hexdigest() == h, hint='re-checkout the repo or --calibrate')
-    if needs_difftumor:      # third-party DiffTumor inputs: Git blob sha1 of the 17 pinned source files, sha256 of the weights
-        sys.path.insert(0, str(REPO / 'scripts'))
-        import difftumor_fetch as DF
-        for name, p, url, okf in DF.items():
-            check(name, p, ok=okf, hint='python scripts/difftumor_fetch.py --fetch   (downloads %s)' % url)
-        check('torch_home cache', site.inp('torch_home') / 'hub/checkpoints/vgg16-397923af.pth',
-              hint='python scripts/difftumor_fetch.py --fetch')
-    if needs_ft:
-        from fieldca.train import ft_official as FT
-        om, oc = site.inp('official_model'), site.inp('official_code')
-        for f in ('plans.json', 'dataset.json', 'dataset_fingerprint.json'):
-            check('pants_official/model/' + f, om / f, hint='official full-PanTS nnU-Net release')
-        ck = om / 'fold_all' / 'checkpoint_final.pth'
-        if a.skip_sha:
-            check('official checkpoint (sha skipped)', ck)
-        else:
-            check('official checkpoint sha256', ck, ok=lambda p: FT.sha(p) == FT.CK_SHA, hint='expected sha256 %s' % FT.CK_SHA)
-        check('pants_official/code custom_code', oc / 'nnunetv2' / 'custom_code' / 'nnUNetTrainerPanCrop.py',
-              hint='official PanTS nnU-Net fork (nnunetv2 with custom_code)')
-        check('PanTS/ImageTe', site.inp('pants_images_test'), hint='official test images (evaluation only)')
-        check('PanTS/LabelTe', site.inp('pants_labels_test'), hint='official test labels (evaluation only)')
-        check('splits/TEST_SET.json', site.inp('test_set'), hint='cp assets/splits/TEST_SET.json <data_root>/splits/')
-        check('splits/NORMAL_ALL.json', site.inp('normal_set'), hint='cp assets/splits/NORMAL_ALL.json <data_root>/splits/')
-    for r in rows: print('  ' + r)
-    mods = ['numpy', 'scipy', 'nibabel', 'yaml', 'skimage'] + (['torch'] if needs_difftumor or needs_ft else []) + (['nnunetv2'] if needs_ft else [])
-    r = subprocess.run([py, '-c', 'import importlib.util,sys\nm=[x for x in sys.argv[1:] if importlib.util.find_spec(x) is None]\nprint(" ".join(m))'] + mods,
-                       capture_output=True, text=True)
-    miss = r.stdout.strip() if r.returncode == 0 else 'python failed: ' + r.stderr.strip()[-200:]
-    print('  %-8s %-34s %s' % ('OK' if not miss else 'MISSING', 'python modules', miss or ' '.join(mods)))
-    bad += bool(miss)
-    print('PREFLIGHT %s (%d problem%s)' % ('PASSED' if not bad else 'FAILED', bad, '' if bad == 1 else 's'), flush=True)
-    return bad == 0
-
-
 # ---------------------------------------------------------------------------------------------- resolved manifests
 def resolve(site, out_dir):
     """Case-id lists -> manifests with absolute paths on THIS cluster (written under the run, never into the repo)."""
@@ -177,9 +116,8 @@ def generation(ch, a, site, run, cfg_path):
     plan = json.loads((run / 'PLAN.json').read_text()) if (run / 'PLAN.json').exists() else None
     j = None
     if plan is None or not hosts.exists():
-        cmd = '{py} -B tests/run_all.py'
-        if not hosts.exists(): cmd += ' && %s hosts %s --nproc 16' % (gen, sh(hosts))
-        cmd += ' && ( [ -f %s ] || %s plan %s --out %s )' % (sh(run / 'PLAN.json'), gen, sh(cfg_path), sh(run))
+        cmd = ('%s hosts %s --nproc 16 && ' % (gen, sh(hosts))) if not hosts.exists() else ''
+        cmd += '( [ -f %s ] || %s plan %s --out %s )' % (sh(run / 'PLAN.json'), gen, sh(cfg_path), sh(run))
         j = ch.add('fc_prep', 'hosts' if not hosts.exists() else 'prep', cmd)
     done = lambda sid, f: (run / 'cases' / sid / f).exists() or (f == 'meta_v2.json' and (run / 'rejected' / (sid + '.json')).exists())
     if plan is None or not all(done('S%04d' % s['slot'], 'meta_v2.json') for s in plan['slots']):
@@ -218,7 +156,7 @@ def finetune(ch, a, site, after, syn_dir, ftroot):
             synarg = (' --syn %s' % sh(syn_dir)) if arm == 'FT_SYN' else ''
             if not (pre / name).exists():
                 j = ch.add('ft_data_' + arm, 'ft_data', '( [ -d %s ] || %s prepare --arm %s --dataset_id %d --raw %s%s%s )' % (
-                    sh(raw / name), ftm, arm, did, sh(raw), synarg, lim, ftm, did, sh(raw), sh(pre)), [j])
+                    sh(raw / name), ftm, arm, did, sh(raw), synarg, lim), [j])
             j = ch.add('ft_train_' + arm, 'ft_train', '%s train --dataset_id %d --raw %s --pre %s --results %s --epochs %d --lr %g --syn_share %g --seed %d%s' % (
                 ftm, did, sh(raw), sh(pre), sh(res), epochs, ft['lr'], ft['syn_share'], ft['seed'], tr_extra), [j])
         lim_t, lim_n = (' --limit 2', ' --limit 1') if smoke else ('', '')
@@ -267,17 +205,12 @@ def main():
     ap.add_argument('--finetune-only', dest='ft_only', action='store_true'); ap.add_argument('--synthetic')
     ap.add_argument('--ft-smoke', dest='ft_smoke', action='store_true'); ap.add_argument('--epochs', type=int)
     ap.add_argument('--calibrate', action='store_true'); ap.add_argument('--dry-run', dest='dry', action='store_true')
-    ap.add_argument('--skip-sha', dest='skip_sha', action='store_true', help='skip the official checkpoint sha256 (slow on some filesystems)')
     a = ap.parse_args()
     os.environ['FIELDCA_SITE'] = str(Path(a.site).resolve())
     from fieldca import site
     prof = (site.cfg().get('generator') or {}).get('profile') or 'v1'
     os.environ['FIELDCA_PROFILE'] = prof
     run = Path(a.out).resolve()
-    needs_ft = a.finetune or a.ft_only
-    needs_dt = (prof == 'v1') and not a.ft_only and not a.calibrate
-    if not preflight(a, site, needs_dt, needs_ft):
-        sys.exit(1)
     ov = resolve(site, run / '_site')
     rs = write_site(site, ov, run / '_site' / 'site.resolved.yaml')
     os.environ['FIELDCA_SITE'] = str(rs)

@@ -13,7 +13,9 @@ for ((i = 0; i < ${#args[@]}; i++)); do [ "${args[$i]}" = "--site" ] && SITE="${
 [ -n "$SITE" ] || { echo "usage: bash scripts/launch.sh --site SITE.yaml --out RUN_DIR [--config C] [--pilot] [--finetune] ..." >&2; exit 2; }
 [ -f "$SITE" ] || { echo "site yaml not found: $SITE (copy configs/site.example.yaml)" >&2; exit 2; }
 # python and environment activation from the site yaml (keys: python, env_activate)
-ACT=$(sed -n 's/^env_activate:[[:space:]]*//p' "$SITE" | head -1 | sed 's/^["'\'']//; s/["'\'']$//')
-PY=$(sed -n 's/^python:[[:space:]]*//p' "$SITE" | head -1 | sed 's/[[:space:]]*#.*$//; s/^["'\'']//; s/["'\'']$//')
-[ -n "$ACT" ] && eval "$ACT"
+# value of a top-level key: "quoted" -> inside the quotes; bare -> up to a " #" comment (the example line `env_activate: ""   # ...` used to break eval)
+val() { sed -n "s/^$1:[[:space:]]*//p" "$SITE" | head -1 | tr -d '\r' | sed -E 's/^"([^"]*)".*$/\1/; t; s/^'\''([^'\'']*)'\''.*$/\1/; t; s/[[:space:]]+#.*$//; s/[[:space:]]+$//'; }
+ACT=$(val env_activate)
+PY=$(val python)
+if [ -n "$ACT" ]; then set +u; eval "$ACT"; set -u; fi   # conda / module scripts read unset variables
 exec "${PY:-python3}" -B -u scripts/launch.py "$@"

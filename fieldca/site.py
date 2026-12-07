@@ -95,7 +95,8 @@ def inp(key: str) -> Path:
     else:
         p = Path(v)
         if not p.is_absolute():
-            p = _base() / p
+            # shipped files written without 'repo:' (e.g. assets/calib/X.json) are found in the repo when not under data_root
+            p = _base() / p if ((_base() / p).exists() or not (REPO_ROOT / p).exists()) else REPO_ROOT / p
     return _ensure_pants_nifti_stage(key, p)
 
 
