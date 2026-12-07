@@ -99,6 +99,11 @@ def inp(key: str) -> Path:
     return _ensure_pants_nifti_stage(key, p)
 
 
+def opt(key: str):
+    """inp(key), or None when the key is neither set nor defaulted (optional legacy inputs read at import)."""
+    return inp(key) if has(key) else None
+
+
 def has(key: str) -> bool:
     return bool((cfg().get('inputs') or {}).get(key)) or key in DEFAULTS
 

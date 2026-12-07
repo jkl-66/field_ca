@@ -29,6 +29,53 @@ TORCH_HOME = _need('torch_home')
 COMMIT = MF.COMMIT
 
 
+def is_cuda(device):
+    return str(device).startswith('cuda')
+
+
+class build_on(object):
+    """Context manager for a NON-CUDA device only: while the DiffTumor model is constructed, .cuda() (called
+    unconditionally by the DiffTumor source, ldm/ddpm/diffusion.py GaussianDiffusion.__init__ on the VQGAN) moves the module
+    to `device` instead. Patched: torch.nn.Module.cuda and `cuda` on each class in `classes` (the VQGAN is a Lightning module,
+    whose DeviceDtypeModuleMixin overrides .cuda(), so patching Module.cuda alone does not reach it). Everything is restored
+    on exit, also after an error. Nothing numerical changes."""
+    def __init__(self, device, *classes):
+        self.device, self.classes = device, classes
+
+    def __enter__(self):
+        import torch
+        dev = self.device
+        fn = lambda mod, *a, **k: mod.to(dev)
+        self._saved = [(torch.nn.Module, 'cuda' in vars(torch.nn.Module), vars(torch.nn.Module).get('cuda'))]
+        self._saved += [(c, 'cuda' in vars(c), vars(c).get('cuda')) for c in self.classes]
+        for c, _, _ in self._saved:
+            setattr(c, 'cuda', fn)
+        return self
+
+    def __exit__(self, *exc):
+        for c, had, orig in reversed(self._saved):
+            if had:
+                setattr(c, 'cuda', orig)
+            else:
+                delattr(c, 'cuda')
+        return False
+
+
+def buffers_on(sampler, device):
+    """NON-CUDA device only: DDIMSampler.register_buffer (DiffTumor source, ldm/ddpm/ddim.py) moves every schedule tensor to
+    'cuda'; it runs at every sample() call (make_schedule). This instance-level replacement keeps the same semantics
+    (setattr after moving the tensor) with `device` instead of 'cuda'. The DiffTumor file itself is not modified."""
+    import torch
+    dev = torch.device(device)
+
+    def register_buffer(name, attr):
+        if type(attr) == torch.Tensor and attr.device != dev:
+            attr = attr.to(dev)
+        setattr(sampler, name, attr)
+    sampler.register_buffer = register_buffer
+    return sampler
+
+
 def require(ok, msg):
     if not ok:
         raise RuntimeError(msg)

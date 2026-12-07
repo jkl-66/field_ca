@@ -23,7 +23,9 @@ def main():
     qc = {r['case']: r for r in json.loads((run / 'QC_CASES.json').read_text())} if (run / 'QC_CASES.json').exists() else {}
     rows = []
     for s in plan['slots']:
-        sid = 'S%04d' % s['slot']; d = run / 'cases' / sid; rej = run / 'rejected' / (sid + '.json')
+        sid = 'S%04d' % s['slot']; rej = run / 'rejected' / (sid + '.json')
+        found = sorted((run / 'cases').glob(sid + '_*')) if (run / 'cases').exists() else []   # case dirs: S####_<host>
+        d = found[0] if found else run / 'cases' / sid
         r = dict(slot=sid, cat=s['cat'], cls=s['att_class'], phase=s['phase'])
         if (d / 'meta_v2.json').exists():
             m = json.loads((d / 'meta_v2.json').read_text())
@@ -31,7 +33,7 @@ def main():
             r.update(grow='accepted', host=m.get('host'), ml=round((m.get('shape') or {}).get('volume_ml') or 0, 2),
                      vessels={k: v.get('state') for k, v in meas.items() if isinstance(v, dict)},
                      render='done' if (d / 'render_v2.json').exists() else 'missing')
-            q = qc.get(sid)
+            q = qc.get(d.name)
             if q is None:
                 r['qc'] = 'not run'
             else:

@@ -15,8 +15,8 @@ from pathlib import Path
 import numpy as np
 
 from fieldca import site as _site
-R8 = _site.inp('eval_root')
-REFM = _site.inp('ref_masks')
+R8 = _site.opt('eval_root')     # optional legacy inputs (reference comparison only)
+REFM = _site.opt('ref_masks')
 OUTD = _site.work('ftres')
 OURS = ('BASEA', 'C0', 'S7a', 'S7b', 'SOUP7', 'C6')
 MODELS = ('REF', 'REF_PDAC') + OURS

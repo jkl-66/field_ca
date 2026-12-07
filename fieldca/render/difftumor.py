@@ -29,13 +29,21 @@ def render_cases(case_dirs, device='cuda'):
     torch.backends.cudnn.deterministic = True; torch.backends.cudnn.benchmark = False
     dm = importlib.import_module('ldm.ddpm.diffusion'); ddim = importlib.import_module('ldm.ddpm.ddim')
     net = dm.Unet3D(dim=24, dim_mults=(1, 2, 4, 8), channels=17, out_dim=8).float().to(device)
-    diffusion = dm.GaussianDiffusion(net, image_size=24, num_frames=24, channels=17, timesteps=200, loss_type='l1',
-                                     vqgan_ckpt=str(helper.AE), device=device).float().to(device)
+    cpu_path = not helper.is_cuda(device)      # CUDA: unchanged code path; else redirect DiffTumor's hard-coded .cuda()
+    if cpu_path:
+        with helper.build_on(device, dm.VQGAN):
+            diffusion = dm.GaussianDiffusion(net, image_size=24, num_frames=24, channels=17, timesteps=200, loss_type='l1',
+                                             vqgan_ckpt=str(helper.AE), device=device).float().to(device)
+    else:
+        diffusion = dm.GaussianDiffusion(net, image_size=24, num_frames=24, channels=17, timesteps=200, loss_type='l1',
+                                         vqgan_ckpt=str(helper.AE), device=device).float().to(device)
     ck = torch.load(str(helper.WEIGHT), map_location='cpu', weights_only=False)
     diffusion.load_state_dict(ck['ema'], strict=True); del ck
     diffusion.eval().requires_grad_(False); vq = diffusion.vqgan
     emin, emax = vq.codebook.embeddings.min(), vq.codebook.embeddings.max()
     sampler = ddim.DDIMSampler(diffusion, schedule='cosine')
+    if cpu_path:
+        helper.buffers_on(sampler, device)
     for d in case_dirs:
         d = Path(d); rec = dict(case_dir=str(d), status='RENDER_FAILED')
         try:
@@ -59,7 +67,10 @@ def render_cases(case_dirs, device='cuda'):
                 back = torch.nn.functional.interpolate(ml, size=m.shape[-3:], mode='nearest')
                 rec['latent_mask_dice'] = float(2 * (back * m).sum() / (back.sum() + m.sum()))
                 cond = torch.cat([2 * (zm - emin) / (emax - emin) - 1, ml * 2 - 1], dim=1)
-                torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
+                if cpu_path:
+                    torch.manual_seed(seed)
+                else:
+                    torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
                 noise = torch.randn((1, 8, 24, 24, 24), device=device)
                 z, _ = sampler.sample(S=50, conditioning=cond, batch_size=1, shape=(8, 24, 24, 24), x_T=noise, eta=0.,
                                       verbose=False, log_every_t=1000)

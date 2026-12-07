@@ -42,6 +42,9 @@ Known v1 limitations (measured in the pilots; addressed in the next version, not
 
 ## Run
 
+Step-by-step instructions for a first run on a new cluster, including the 1000-epoch fine-tune and what to do when a
+job stops: `docs/RUNBOOK.md`.
+
 ### Folder layout
 
 One input root (`roots.data_root`) and one output directory per run:
@@ -87,7 +90,7 @@ bash scripts/launch.sh --site configs/site.yaml --config configs/categories_2k.y
 bash scripts/launch.sh --site configs/site.yaml --config configs/categories_2k.yaml --out runs/gen2k --finetune [--epochs N]
 # fine-tune only, on an existing exported synthetic dataset
 bash scripts/launch.sh --site configs/site.yaml --out runs/ft --finetune-only --synthetic runs/gen2k/dataset
-# smoke of the fine-tune / inference / evaluation chain (4 real + 3 synthetic cases, 20 iterations, 3 test cases)
+# smoke of the fine-tune / inference / evaluation chain (4 real + 3 synthetic cases, 3 epochs x 7 iterations, 2 test + 1 normal case)
 bash scripts/launch.sh --site configs/site.yaml --out runs/pilot --pilot --finetune --ft-smoke
 # progress, per stage, with failures
 bash scripts/status.sh runs/gen2k
@@ -102,7 +105,8 @@ bash scripts/status.sh runs/gen2k
   (array; GPU for DiffTumor) → `fc_finish` (per-case QC, cohort report, export) → per arm `ft_data` (prepare +
   preprocess) → `ft_train` (from the official weights) → `ft_eval` (official-code inference on TEST + NORMAL, patient-level
   evaluation) → `ft_compare` (paired FT_SYN vs FT_REAL).
-* **Resume**: re-running the same command submits only unfinished stages, and every job skips finished work (plan, grown
+* **Resume**: `ft_train` continues from `checkpoint_latest.pth` (every 10 epochs) when it is re-submitted after a time
+  limit. Re-running the same command submits only unfinished stages, and every job skips finished work (plan, grown
   or rejected slots, rendered cases, exported dataset, prepared / preprocessed / trained arms, evaluated arms).
 * **Job budget**: launch refuses to submit when queued jobs + new jobs (array tasks counted) exceed `slurm.max_jobs`.
 * **Cohort gate (v1)**: report only. `COHORT_REPORT.json` and the job log hold the placement table (slot, category,
@@ -159,7 +163,14 @@ Every location is resolved from the site yaml (`--site`, or `$FIELDCA_SITE`, or 
 ## Requirements
 Python 3.10, numpy, scipy, scikit-image, nibabel and PyYAML.
 
-* The render stage also needs PyTorch and the frozen DiffTumor source and weights (`inputs.difftumor_*`, `inputs.torch_home`).
+* The render stage also needs PyTorch and the frozen DiffTumor source and weights (`inputs.difftumor_*`, `inputs.torch_home`),
+  plus DiffTumor's own dependencies (pytorch_lightning, monai, einops, einops_exts, rotary_embedding_torch, torchvision and
+  the others its source imports; preflight imports the DiffTumor modules and names the first missing one). The launcher
+  renders on a GPU. `scripts/generate.py render --device cpu` also works (much slower): the DiffTumor source calls `.cuda()`
+  unconditionally (`ldm/ddpm/diffusion.py` on the autoencoder, `ldm/ddpm/ddim.py` on the schedule buffers), and our wrapper
+  redirects those calls to the requested device without modifying the DiffTumor files (`fieldca.render.difftumor_assets`
+  `build_on` / `buffers_on`). Same weights and seeds; the CPU random stream differs from CUDA, so CPU and GPU renders of
+  the same case are not identical.
   `docs/ASSETS.md` lists every external file: what it is, where to download it, its sha256 and its licence.
 * Fine-tuning and inference need nnunetv2, the official PanTS model folder (`inputs.official_model`) and its fork
   source (`inputs.official_code`).

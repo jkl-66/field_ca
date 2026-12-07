@@ -22,7 +22,7 @@ usage:
   python -m fieldca.train.ft_official prepare --arm FT_SYN --dataset_id 911 --raw RAW --syn DATASET_DIR [--n_monitor 30]
   python -m fieldca.train.ft_official preprocess --dataset_id 911 --raw RAW --pre PRE [--np 8]
   python -m fieldca.train.ft_official train --dataset_id 911 --raw RAW --pre PRE --results RES --epochs E [--lr 1e-3]
-                                         [--syn_share 0.25] [--seed 0]"""
+                                         [--syn_share 0.25] [--seed 0] [--save_every 10]"""
 import argparse, hashlib, json, os, shutil, sys, time, types
 from pathlib import Path
 
@@ -185,10 +185,18 @@ def train(a):
         if torch.cuda.is_available(): torch.cuda.synchronize()
         times.append(time.time() - t0); return r
     trainer.train_step = _timed
+    trainer.save_every = a.save_every            # checkpoint_latest.pth every N epochs (default 10; official: 50), for resume
     trainer.initialize()
-    sd = torch.load(str(ck), map_location='cpu', weights_only=False)['network_weights']
-    trainer.network.load_state_dict(sd)
     out = Path(trainer.output_folder); out.mkdir(parents=True, exist_ok=True)
+    latest = out / 'checkpoint_latest.pth'
+    if latest.exists() and not (out / 'checkpoint_final.pth').exists():
+        # resume after a time limit or a crash: weights, optimizer state, epoch counter and log come from the checkpoint
+        trainer.load_checkpoint(str(latest))
+        report['resumed_from_epoch'] = int(trainer.current_epoch)
+        print('RESUME from %s at epoch %d of %d' % (latest, trainer.current_epoch, a.epochs), flush=True)
+    else:
+        sd = torch.load(str(ck), map_location='cpu', weights_only=False)['network_weights']
+        trainer.network.load_state_dict(sd)
     (out / 'FT_RECEIPT.json').write_text(json.dumps(report, indent=1))
     trainer.run_training()
     import statistics
@@ -209,7 +217,7 @@ def main():
     ap.add_argument('--epochs', type=int); ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--syn_share', type=float, default=0.25); ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--limit_real', type=int, default=0); ap.add_argument('--limit_syn', type=int, default=0)
-    ap.add_argument('--iters_per_epoch', type=int, default=0); ap.add_argument('--val_iters', type=int, default=None)
+    ap.add_argument('--save_every', type=int, default=10); ap.add_argument('--iters_per_epoch', type=int, default=0); ap.add_argument('--val_iters', type=int, default=None)
     a = ap.parse_args()
     {'prepare': prepare, 'preprocess': preprocess, 'train': train}[a.cmd](a)
 

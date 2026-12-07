@@ -337,13 +337,21 @@ class DiffTumorSampler:
         torch.backends.cudnn.deterministic = True; torch.backends.cudnn.benchmark = False
         dm = importlib.import_module('ldm.ddpm.diffusion'); ddim = importlib.import_module('ldm.ddpm.ddim')
         net = dm.Unet3D(dim=24, dim_mults=(1, 2, 4, 8), channels=17, out_dim=8).float().to(device)
-        self.diffusion = dm.GaussianDiffusion(net, image_size=24, num_frames=24, channels=17, timesteps=200, loss_type='l1',
-                                              vqgan_ckpt=str(helper.AE), device=device).float().to(device)
+        self.cpu_path = not helper.is_cuda(device)      # CUDA: unchanged code path; else redirect DiffTumor's hard-coded .cuda()
+        if self.cpu_path:
+            with helper.build_on(device, dm.VQGAN):
+                self.diffusion = dm.GaussianDiffusion(net, image_size=24, num_frames=24, channels=17, timesteps=200, loss_type='l1',
+                                                      vqgan_ckpt=str(helper.AE), device=device).float().to(device)
+        else:
+            self.diffusion = dm.GaussianDiffusion(net, image_size=24, num_frames=24, channels=17, timesteps=200, loss_type='l1',
+                                                  vqgan_ckpt=str(helper.AE), device=device).float().to(device)
         ck = torch.load(str(helper.WEIGHT), map_location='cpu', weights_only=False)
         self.diffusion.load_state_dict(ck['ema'], strict=True); del ck
         self.diffusion.eval().requires_grad_(False); self.vq = self.diffusion.vqgan
         self.emin, self.emax = self.vq.codebook.embeddings.min(), self.vq.codebook.embeddings.max()
         self.sampler = ddim.DDIMSampler(self.diffusion, schedule='cosine')
+        if self.cpu_path:
+            helper.buffers_on(self.sampler, device)
         self.helper, self.device, self.torch = helper, device, torch
 
     def sample(self, ctimg, tumor, name):
@@ -362,13 +370,18 @@ class DiffTumorSampler:
             back = torch.nn.functional.interpolate(ml, size=m.shape[-3:], mode='nearest')
             rec['latent_mask_dice'] = float(2 * (back * m).sum() / (back.sum() + m.sum()))
             cond = torch.cat([2 * (zm - self.emin) / (self.emax - self.emin) - 1, ml * 2 - 1], dim=1)
-            torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
+            if self.cpu_path:
+                torch.manual_seed(seed)
+            else:
+                torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
             noise = torch.randn((1, 8, 24, 24, 24), device=device)
             z, _ = self.sampler.sample(S=50, conditioning=cond, batch_size=1, shape=(8, 24, 24, 24), x_T=noise, eta=0.,
                                        verbose=False, log_every_t=1000)
             y = vq.decode((z + 1) / 2 * (self.emax - self.emin) + self.emin, quantize=True)
             cand = ((y[0, 0].permute(1, 2, 0) + 1) / 2 * 425 - 175).cpu().numpy().astype(np.float32)
         rec['seed'] = seed
+        if self.cpu_path:
+            rec['device'] = str(device)      # CPU render: same weights and seed, different random stream than CUDA
         return cand, cropaff, rec
 
 

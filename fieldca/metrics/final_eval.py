@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from fieldca import site as _site
-R8 = _site.inp('eval_root')
+R8 = _site.opt('eval_root')     # optional legacy input
 MF = 'Dataset875_PanVascAB/nnUNetTrainer__nnUNetPlans__3d_fullres'
 
 

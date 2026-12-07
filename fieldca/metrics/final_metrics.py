@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from fieldca import site as _site
-R8 = _site.inp('eval_root')
+R8 = _site.opt('eval_root')     # optional legacy input
 FPR = (0.125, 0.25, 0.5, 1, 2, 4)
 
 
