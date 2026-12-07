@@ -101,13 +101,26 @@ PROFILE = _os.environ.get('FIELDCA_PROFILE', 'v1')
 DEFAULT_INTERIOR = 'field'
 LOW_HOST_INPAINT = True
 LABEL_FILL_HARD = True
-if PROFILE == 'v1':
-    SUPPORT_PHASE_RULE = False
-    SURFACE_TENSION = None
-    P7_CAL = None
-    EXTRAPANC_R = 0.0
-    DEFAULT_INTERIOR = 'difftumor'
-    LOW_HOST_INPAINT = False
-    LABEL_FILL_HARD = False
-elif PROFILE != 'c':
-    raise ValueError('FIELDCA_PROFILE must be v1 or c, not %r' % PROFILE)
+def _validate_profile(profile: str) -> None:
+    if profile not in ('v1', 'c'):
+        raise ValueError('FIELDCA_PROFILE must be v1 or c, not %r' % profile)
+
+# Profile settings are resolved below without module-level control flow.
+def profile_settings(profile: str) -> dict:
+    _validate_profile(profile)
+    if profile == 'v1':
+        return dict(SUPPORT_PHASE_RULE=False, SURFACE_TENSION=None, P7_CAL=None,
+                    EXTRAPANC_R=0.0, DEFAULT_INTERIOR='difftumor',
+                    LOW_HOST_INPAINT=False, LABEL_FILL_HARD=False)
+    return dict(SUPPORT_PHASE_RULE=True, SURFACE_TENSION=True, P7_CAL=True,
+                EXTRAPANC_R=None, DEFAULT_INTERIOR='field',
+                LOW_HOST_INPAINT=True, LABEL_FILL_HARD=True)
+
+_profile = profile_settings(PROFILE)
+SUPPORT_PHASE_RULE = _profile['SUPPORT_PHASE_RULE']
+SURFACE_TENSION = _profile['SURFACE_TENSION']
+P7_CAL = _profile['P7_CAL']
+EXTRAPANC_R = _profile['EXTRAPANC_R']
+DEFAULT_INTERIOR = _profile['DEFAULT_INTERIOR']
+LOW_HOST_INPAINT = _profile['LOW_HOST_INPAINT']
+LABEL_FILL_HARD = _profile['LABEL_FILL_HARD']

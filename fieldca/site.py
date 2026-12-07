@@ -71,6 +71,19 @@ def _base() -> Path:
     return root('legacy_root')
 
 
+def _ensure_pants_nifti_stage(key: str, p: Path) -> Path:
+    """Resolve NPZ PanTS inputs to an existing staged cache; never convert on login nodes."""
+    if key not in ('pants_images', 'pants_labels', 'pants_images_test', 'pants_labels_test'):
+        return p
+    staged = root('work_root') / 'fieldca_pants_stage'
+    marker = staged / '.complete'
+    if not marker.exists():
+        return p
+    if key in ('pants_images_test', 'pants_labels_test'):
+        return staged / ('ImageTe' if key == 'pants_images_test' else 'LabelTe')
+    return staged / ('ImageTr' if key == 'pants_images' else 'LabelTr')
+
+
 def inp(key: str) -> Path:
     v = (cfg().get('inputs') or {}).get(key)
     if not v:
@@ -78,9 +91,12 @@ def inp(key: str) -> Path:
         if not v:
             raise KeyError('inputs.%s missing in %s and no default' % (key, config_path()))
     if v.startswith('repo:'):
-        return REPO_ROOT / v[5:]
-    p = Path(v)
-    return p if p.is_absolute() else _base() / p
+        p = REPO_ROOT / v[5:]
+    else:
+        p = Path(v)
+        if not p.is_absolute():
+            p = _base() / p
+    return _ensure_pants_nifti_stage(key, p)
 
 
 def has(key: str) -> bool:

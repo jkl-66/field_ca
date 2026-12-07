@@ -15,17 +15,19 @@ from pathlib import Path
 
 NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 TEST_FIRST, TEST_LAST = 9001, 9901
-ID_RE = re.compile(r'^PanTS_(\d{8})$')
+ID_RE = re.compile(r'^(?:PanTS|BDMAP)_(\d{8})$')
 
 
 def case_number(cid: str) -> int:
     m = ID_RE.match(cid)
     if not m:
-        raise ValueError('not a PanTS id: %r' % cid)
+        raise ValueError('not a PanTS or BDMAP id: %r' % cid)
     return int(m.group(1))
 
 
 def is_test(cid: str) -> bool:
+    if cid.startswith('BDMAP_'):
+        return False
     return TEST_FIRST <= case_number(cid) <= TEST_LAST
 
 

@@ -38,4 +38,43 @@ slurm:
   resources:                           # optional per-stage overrides {cpus, mem, time}; defaults in scripts/launch.py
     ft_train: {time: "72:00:00"}
     # grow: {cpus: 8, mem: 64G, time: "12:00:00"}
-inputs: {}                             # optional overrides of any default location (see fieldca/site.py DEFAULTS)
+inputs:
+  pants_metadata: /path/to/data_root/PanTS/metadata.xlsx
+  pants_images: /path/to/data_root/PanTS/ImageTr
+  pants_labels: /path/to/data_root/PanTS/LabelTr
+  pants_images_test: /path/to/data_root/PanTS/ImageTe
+  pants_labels_test: /path/to/data_root/PanTS/LabelTe
+  normal_set: /path/to/data_root/splits/NORMAL_ALL.json
+  test_set: /path/to/data_root/splits/TEST_SET.json
+  official_model: /path/to/data_root/pants_official/model
+  official_code: /path/to/data_root/pants_official/code
+  difftumor_source: /path/to/data_root/difftumor/source
+  difftumor_vgg: /path/to/data_root/torch_cache/hub/checkpoints/vgg16-397923af.pth
+  torch_home: /path/to/data_root/torch_cache
+  train_cases: assets/calib/TRAIN_CASES.json
+  attenuation_calib: assets/calib/ATTENUATION_CALIB.json
+  geometry_targets: assets/calib/GEOMETRY_TARGETS.json
+  lesion_targets: assets/calib/LESION_TARGETS.json
+  psf_train: assets/calib/PSF_TRAIN.json
+  interior_train: assets/calib/INTERIOR_TRAIN.json
+  extent_targets: assets/calib/EXTENT_TARGETS.json
+  extent_train: assets/calib/EXTENT_TRAIN.json
+  cuff_summary: assets/calib/CUFF_SUMMARY.json
+  host_phase: assets/calib/HOST_PHASE.json
+  encase_prior: assets/calib/ENCASE_PRIOR.json
+  field_cal: assets/calib/FIELD_CAL.json
+  basea_results: /path/to/data_root/eval_root/EVAL151_NOTTA_BASEA/predictions/NEW
+  cuff_train_dir: /path/to/data_root/cuff_train
+  eval_root: /path/to/data_root/eval_root
+  ft_root: /path/to/work_root/ft
+  host_manifest: /path/to/data_root/host_manifest.json
+  lesion_calib: /path/to/data_root/calib/lesion_calib.json
+  nnunet_repo: /path/to/nnunet_repo
+  panvasc_manifest: /path/to/work_root/TRAIN_MANIFEST.json
+  prior_raw: /path/to/data_root/calib/prior_raw
+  ref_masks: /path/to/data_root/ref_masks
+  reg_final95: /path/to/data_root/reg_final95
+  reg_full: /path/to/data_root/reg_full
+  signs_dir: /path/to/data_root/calib/signs
+  syn_manifest: /path/to/work_root/dataset/MANIFEST.json
+  weights_dir: /path/to/data_root/weights

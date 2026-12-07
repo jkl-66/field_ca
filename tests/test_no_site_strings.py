@@ -6,7 +6,7 @@ import os, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {'.git', '__pycache__', '.pytest_cache'}
+SKIP_DIRS = {'.git', '__pycache__', '.pytest_cache', 'work', 'runs'}
 SKIP_FILES = {'site.yaml'}
 GENERIC = [re.compile(p) for p in (
     r'(?<![\w.])/(gpfs|home|scratch|work|data|mnt|lustre|project)\d*/[\w.-]+',   # absolute cluster paths

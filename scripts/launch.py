@@ -20,8 +20,8 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 STAGE_DEFAULTS = {   # name: (cpus, mem, time, gpu) ; each overridable by site slurm.resources.<name>: {cpus, mem, time}
-    'prep': (4, '32G', '01:00:00', False), 'hosts': (16, '96G', '06:00:00', False),
-    'grow': (8, '64G', '12:00:00', False), 'render': (8, '64G', '12:00:00', None), 'finish': (8, '64G', '06:00:00', False),
+    'prep': (16, '64G', '06:00:00', False), 'hosts': (16, '96G', '06:00:00', False),
+    'grow': (16, '96G', '12:00:00', False), 'render': (8, '64G', '12:00:00', None), 'finish': (8, '64G', '06:00:00', False),
     'ft_data': (16, '128G', '24:00:00', False), 'ft_train': (16, '128G', '72:00:00', True),
     'ft_eval': (16, '96G', '24:00:00', True), 'compare': (4, '16G', '01:00:00', False),
     'calibrate': (16, '128G', '12:00:00', False)}
@@ -122,7 +122,7 @@ def preflight(a, site, needs_difftumor, needs_ft):
         check('splits/NORMAL_ALL.json', site.inp('normal_set'), hint='cp assets/splits/NORMAL_ALL.json <data_root>/splits/')
     for r in rows: print('  ' + r)
     mods = ['numpy', 'scipy', 'nibabel', 'yaml', 'skimage'] + (['torch'] if needs_difftumor or needs_ft else []) + (['nnunetv2'] if needs_ft else [])
-    r = subprocess.run([py, '-c', 'import importlib,sys\nm=[x for x in sys.argv[1:] if importlib.util.find_spec(x) is None]\nprint(" ".join(m))'] + mods,
+    r = subprocess.run([py, '-c', 'import importlib.util,sys\nm=[x for x in sys.argv[1:] if importlib.util.find_spec(x) is None]\nprint(" ".join(m))'] + mods,
                        capture_output=True, text=True)
     miss = r.stdout.strip() if r.returncode == 0 else 'python failed: ' + r.stderr.strip()[-200:]
     print('  %-8s %-34s %s' % ('OK' if not miss else 'MISSING', 'python modules', miss or ' '.join(mods)))
@@ -217,7 +217,7 @@ def finetune(ch, a, site, after, syn_dir, ftroot):
         if not (model / 'fold_0' / 'checkpoint_final.pth').exists():
             synarg = (' --syn %s' % sh(syn_dir)) if arm == 'FT_SYN' else ''
             if not (pre / name).exists():
-                j = ch.add('ft_data_' + arm, 'ft_data', '( [ -d %s ] || %s prepare --arm %s --dataset_id %d --raw %s%s%s ) && %s preprocess --dataset_id %d --raw %s --pre %s --np 16' % (
+                j = ch.add('ft_data_' + arm, 'ft_data', '( [ -d %s ] || %s prepare --arm %s --dataset_id %d --raw %s%s%s )' % (
                     sh(raw / name), ftm, arm, did, sh(raw), synarg, lim, ftm, did, sh(raw), sh(pre)), [j])
             j = ch.add('ft_train_' + arm, 'ft_train', '%s train --dataset_id %d --raw %s --pre %s --results %s --epochs %d --lr %g --syn_share %g --seed %d%s' % (
                 ftm, did, sh(raw), sh(pre), sh(res), epochs, ft['lr'], ft['syn_share'], ft['seed'], tr_extra), [j])
