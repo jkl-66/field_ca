@@ -53,16 +53,6 @@ def prepare(a):
     from fieldca.io import pants_metadata as M
     rows = M.load(_site.inp('pants_metadata'))
     img, lab = _site.inp('pants_images'), _site.inp('pants_labels')
-    staged_mark = img / '.fieldca_staged.npz' if img.suffix != '.nii.gz' else None
-    if staged_mark is None and list(img.glob('*_gt.npz')):
-        staged_mark = img / '.fieldca_staged.npz'
-    if staged_mark is not None and img.exists():
-        npz_files = list(img.glob('*_gt.npz'))
-        if npz_files:
-            from fieldca.io.pants_npz import stage
-            staged = Path(a.raw).parent / 'fieldca_pants_stage'
-            n, img, lab = stage(img, _site.inp('pants_metadata'), staged)
-            print('NPZ_STAGED', n, 'images', img, 'labels', lab)
     real = [r['case_id'] for r in rows if not M.is_test(r['case_id'])
             and (lab / r['case_id'] / 'combined_labels.nii.gz').exists() and (img / r['case_id'] / 'ct.nii.gz').exists()]
     tum = {r['case_id']: r['tumor'] for r in rows}

@@ -113,12 +113,22 @@ def generation(ch, a, site, run, cfg_path):
     gen = '{py} -B -u scripts/generate.py'
     if (ds / 'MANIFEST.json').exists():
         print('  generation finished (%s exists): nothing to submit' % (ds / 'MANIFEST.json')); return None, ds
-    plan = json.loads((run / 'PLAN.json').read_text()) if (run / 'PLAN.json').exists() else None
+    # a host list without any eligible host, or a plan without slots, is a failed earlier attempt: set it aside (renamed,
+    # not deleted) so this launch rebuilds it instead of resuming from nothing
+    def usable(f, ok, what):
+        if not f.exists(): return None
+        d = json.loads(f.read_text())
+        if ok(d): return d
+        print('  %s has no %s: %s' % (f, what, 'set aside (dry run: not renamed)' if a.dry else 'renamed to %s.empty.json' % f.stem))
+        if not a.dry: f.rename(f.with_name(f.stem + '.empty.json'))
+        return None
+    hosts_ok = usable(hosts, lambda d: any(r.get('status') == 'ELIGIBLE' for r in d.get('rows', [])), 'eligible host') is not None
+    plan = usable(run / 'PLAN.json', lambda d: bool(d.get('slots')), 'slot')
     j = None
-    if plan is None or not hosts.exists():
-        cmd = ('%s hosts %s --nproc 16 && ' % (gen, sh(hosts))) if not hosts.exists() else ''
+    if plan is None or not hosts_ok:
+        cmd = ('%s hosts %s --nproc 16 && ' % (gen, sh(hosts))) if not hosts_ok else ''
         cmd += '( [ -f %s ] || %s plan %s --out %s )' % (sh(run / 'PLAN.json'), gen, sh(cfg_path), sh(run))
-        j = ch.add('fc_prep', 'hosts' if not hosts.exists() else 'prep', cmd)
+        j = ch.add('fc_prep', 'hosts' if not hosts_ok else 'prep', cmd)
     done = lambda sid, f: (run / 'cases' / sid / f).exists() or (f == 'meta_v2.json' and (run / 'rejected' / (sid + '.json')).exists())
     if plan is None or not all(done('S%04d' % s['slot'], 'meta_v2.json') for s in plan['slots']):
         j = ch.add('fc_grow', 'grow', '%s grow --out %s --task $SLURM_ARRAY_TASK_ID --ntasks %d' % (gen, sh(run), n_grow), [j],

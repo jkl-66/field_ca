@@ -71,19 +71,6 @@ def _base() -> Path:
     return root('legacy_root')
 
 
-def _ensure_pants_nifti_stage(key: str, p: Path) -> Path:
-    """Resolve NPZ PanTS inputs to an existing staged cache; never convert on login nodes."""
-    if key not in ('pants_images', 'pants_labels', 'pants_images_test', 'pants_labels_test'):
-        return p
-    staged = root('work_root') / 'fieldca_pants_stage'
-    marker = staged / '.complete'
-    if not marker.exists():
-        return p
-    if key in ('pants_images_test', 'pants_labels_test'):
-        return staged / ('ImageTe' if key == 'pants_images_test' else 'LabelTe')
-    return staged / ('ImageTr' if key == 'pants_images' else 'LabelTr')
-
-
 def inp(key: str) -> Path:
     v = (cfg().get('inputs') or {}).get(key)
     if not v:
@@ -97,7 +84,7 @@ def inp(key: str) -> Path:
         if not p.is_absolute():
             # shipped files written without 'repo:' (e.g. assets/calib/X.json) are found in the repo when not under data_root
             p = _base() / p if ((_base() / p).exists() or not (REPO_ROOT / p).exists()) else REPO_ROOT / p
-    return _ensure_pants_nifti_stage(key, p)
+    return p   # exactly the configured location (no silent redirect to a converted cache)
 
 
 def opt(key: str):

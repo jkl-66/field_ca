@@ -26,8 +26,8 @@ def case_number(cid: str) -> int:
 
 
 def is_test(cid: str) -> bool:
-    if cid.startswith('BDMAP_'):
-        return False
+    # BDMAP_######## carries the same 8-digit number as PanTS_######## (docs/experiment_report/DATA_FORMAT.csv.txt),
+    # so the official test range applies to both prefixes (a BDMAP test case must never become a host)
     return TEST_FIRST <= case_number(cid) <= TEST_LAST
 
 
