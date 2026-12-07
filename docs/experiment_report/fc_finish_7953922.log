@@ -1,0 +1,7 @@
+COHORT_T5 {"n_cases": 0, "mean_fill_beyond_3mm": {}, "limit": 0.02, "pass_": false}
+{"n": 0, "passed": 0, "failed": {}}
+PLACEMENT TABLE  (/groups/bodymaps/hjin37/field_ca/runs/gen2k, profile c)
+slot   category           class  phase         host              ml render qc    vessels / failed / reason
+COUNTS {"planned": 0, "grown": 0, "rejected": 0, "rendered": 0, "qc_pass": 0, "qc_fail": 0}  failed hard checks: {}
+COHORT GATE not computed: KeyError: 'inputs.eval_root missing in /groups/bodymaps/hjin37/field_ca/runs/gen2k/_site/site.resolved.yaml and no default'
+VERDICT FAIL - no case passed QC
