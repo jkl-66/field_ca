@@ -1,0 +1,23 @@
+{
+  "run": "runs/gen2k",
+  "planned": 0,
+  "grown": 0,
+  "rendered": 0,
+  "qc_passed": 0,
+  "qc_failed": 0,
+  "export_manifest": null,
+  "verdict": "FAIL - no case passed QC",
+  "latest_finisher_job": "7953922",
+  "host_pool": {
+    "metadata_rows": 8999,
+    "train_tumour_free": 8073,
+    "labelled_with_ct": 0,
+    "eligible_hosts": 0
+  },
+  "known_blockers": [
+    "NPZ label channel mapping not confirmed",
+    "HOSTS.json contains no eligible hosts",
+    "missing inputs.eval_root in resolved site configuration",
+    "no export manifest"
+  ]
+}

@@ -1,0 +1,7 @@
+fc_prep 7953919: COMPLETED
+fc_grow 7953920: 64 tasks COMPLETED
+fc_render 7953921: 16 tasks COMPLETED
+fc_finish 7953922: FAILED
+
+Final visible result:
+planned=0 grown=0 rejected=0 rendered=0 qc_pass=0 qc_fail=0
