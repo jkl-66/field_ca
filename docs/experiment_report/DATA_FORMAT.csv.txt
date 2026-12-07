@@ -1,0 +1,30 @@
+# PanTS CSV and Format Summary
+
+## Source format
+
+- PanTS cache source: NPZ only
+- Source `.nii.gz` in AbdomenAtlas3.0MedformerNpz: 0
+- Staged `.nii.gz` files: 18452
+
+## CSV files
+
+- `PanTS_train.csv`: 8999 data rows
+  - Columns: BDMAP ID | spacing | shape | sex | age | scanner | contrast | liver volume (cm^3) | total liver lesion volume (cm^3) | total liver tumor volume (cm^3) | total liver cyst volume (cm^3) | number of liver lesion instances | number of liver tumor instances | number of liver cyst instances | largest liver lesion diameter (cm) | largest liver cyst diameter (cm) | largest liver tumor diameter (cm) | largest liver lesion location (1-8) | largest liver cyst location (1-8) | largest liver tumor location (
+
+- `PanTS_test.csv`: 901 data rows
+  - Columns: BDMAP ID | spacing | shape | sex | age | scanner | contrast | liver volume (cm^3) | total liver lesion volume (cm^3) | total liver tumor volume (cm^3) | total liver cyst volume (cm^3) | number of liver lesion instances | number of liver tumor instances | number of liver cyst instances | largest liver lesion diameter (cm) | largest liver cyst diameter (cm) | largest liver tumor diameter (cm) | largest liver lesion location (1-8) | largest liver cyst location (1-8) | largest liver tumor location (
+
+- `metadata_pants.csv`: 9901 data rows
+  - Columns: BDMAP ID | shape | spacing | ct phase | sex | age | manufacturer | manufacturer model | study type | site | site detail | site nationality | study year | number of pancreatic lesion instances
+
+- `metadata_pants_diameters.csv`: 9901 data rows
+  - Columns: BDMAP ID | shape | spacing | ct phase | sex | age | manufacturer | manufacturer model | study type | site | site detail | site nationality | study year | number of pancreatic lesion instances | largest pancreatic lesion diameter (cm)
+
+
+## Case ID mapping
+
+- AbdomenAtlas NPZ cache uses `BDMAP_########` IDs.
+- Official split CSVs use `BDMAP_########` in this workspace cache.
+- The repository also expects official `PanTS_########` IDs for some upstream/test metadata.
+- Conversion key used by staged layout: `BDMAP_<same 8-digit number>.npz` -> `<staged>/<same BDMAP ID>/ct.nii.gz`
+- Mask key: `BDMAP_<same 8-digit number>_gt.npz` -> `<staged>/<same BDMAP ID>/combined_labels.nii.gz`
