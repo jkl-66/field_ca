@@ -24,7 +24,8 @@ def main():
     ap.add_argument('--smoke_epochs', type=int, default=0); ap.add_argument('--smoke_iters', type=int, default=0)
     a = ap.parse_args()
     cfg = importlib.import_module(a.pkg + '.run.default_configuration')
-    plans_file, out, dataset_directory, batch_dice, stage, cls = cfg.get_default_configuration(a.network, a.task, a.trainer, a.plans)
+    # the UNet++ fork appends a 7th value (`domain`, unused by the trainer constructor); MedNeXt returns 6
+    plans_file, out, dataset_directory, batch_dice, stage, cls = cfg.get_default_configuration(a.network, a.task, a.trainer, a.plans)[:6]
     if cls is None: sys.exit('trainer class %s not found in %s.training.network_training' % (a.trainer, a.pkg))
     if os.path.isfile(os.path.join(out, 'all', 'model_final_checkpoint.model')):
         print('TRAINING ALREADY FINISHED:', out); return

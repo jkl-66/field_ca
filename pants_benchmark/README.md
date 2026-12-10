@@ -12,6 +12,25 @@ Two deliverables are fixed:
 This file is the runbook. It is written so that an assistant working on the cluster (GitHub Copilot or a person) can
 execute it top to bottom without other context. **Read sections 1 to 4 before submitting anything.**
 
+## Quick start on Discovery
+
+The dataset paths used so far on Discovery are the defaults (`configs/discovery.yaml`), outputs go to
+`<roots.work_root>/pants_benchmark` of the existing `configs/site.yaml`, and the Slurm settings of that file are reused.
+Nothing has to be edited. From the repository root on a login node:
+
+```bash
+git pull
+bash pants_benchmark/setup/fetch_code.sh                     # third-party code at pinned commits
+for e in base nnunet unetpp mednext; do bash pants_benchmark/envs/$e.sh; done   # conda envs under <work>/envs/
+python3 pants_benchmark/pb.py check                          # paths, environments, Slurm settings: everything must be ok/found
+bash pants_benchmark/run/00_data.sh 16                       # inspect -> convert -> summary   (read section 5 before going on)
+bash pants_benchmark/run/05_smoke.sh                         # 6-case end-to-end test of the three models (about 15 GPU-min each)
+bash pants_benchmark/run/20_launch_all.sh                    # full training + test-set prediction + evaluation
+```
+
+Each command prints the job ids it submitted. Do not start a step before the previous one has passed its gate
+(sections 5 and 8). `python3` on the login node needs PyYAML; otherwise `export PB_PYTHON=/path/to/python`.
+
 ---
 
 ## 1. Rules
@@ -26,7 +45,8 @@ execute it top to bottom without other context. **Read sections 1 to 4 before su
 4. **Every stage has a gate.** A stage that fails its gate stops the chain (`afterok`). Do not work around a failed gate:
    report it (section 9).
 5. **Nothing site-specific is committed**: no data, no weights, no absolute paths, no user names, no job logs with
-   paths. Paths live in `configs/site.yaml` (git-ignored). Reports go to `pants_benchmark/reports/` (section 9).
+   paths. Site settings live in `configs/site.yaml` (git-ignored); the only
+   paths in this folder are the shared dataset defaults in `configs/discovery.yaml`. Reports go to `pants_benchmark/reports/` (section 9).
 6. **Report what was run and what failed.** A missing or failed case is listed, never silently dropped.
 
 ---
@@ -77,9 +97,9 @@ Disk estimates for the full dataset (measured on the smoke test, scaled by voxel
 | nnU-Net v2 preprocessed (blosc2) | 31 MB | 0.3 TB |
 | nnU-Net v1 cropped data (shared by UNet++ and MedNeXt) | 34 MB | 0.3 TB |
 | nnU-Net v1 preprocessed, per model (low-res + full-res stage, compressed) | 64 MB | 0.55 TB each |
-| nnU-Net v1 unpacked `.npy` for training, per model | 210 MB | 1.8 TB each, **avoid**: set `PB_V1_COMPRESSED=1` |
+| nnU-Net v1 unpacked `.npy` for training, per model | 210 MB | 1.8 TB each; **not created by default** (only with `PB_V1_UNPACK=1`) |
 
-Plan for **about 2 TB** under `benchmark.work` for the three scripted models with `PB_V1_COMPRESSED=1`. Check the quota
+Plan for **about 2 TB** under `benchmark.work` for the three scripted models (compressed reading, the default). Check the quota
 before step D1 and report it.
 
 ---
@@ -93,42 +113,45 @@ git pull
 bash pants_benchmark/setup/fetch_code.sh            # third-party repos at pinned commits -> pants_benchmark/third_party/
 ```
 
-Add a `benchmark:` section to `configs/site.yaml` (template in `configs/site.example.yaml`). The `slurm:` section that
-already exists there is reused.
+**Paths.** `pb.py` resolves every setting in this order: `configs/site.yaml` section `benchmark:` (optional), then an
+environment variable, then [`configs/discovery.yaml`](configs/discovery.yaml).
 
-```yaml
-benchmark:
-  npz_dir: /path/to/npz_cache                # <ID>.npz and <ID>_gt.npz
-  train_csv: /path/to/PanTS_train.csv        # column "BDMAP ID"
-  test_csv: /path/to/PanTS_test.csv
-  work: /path/to/large_storage/pants_benchmark
-  gpu_time: "48:00:00"                       # wall time of one training job; training resumes from its checkpoint
-  segments: 4                                # chained training jobs submitted per model
-  envs: {}                                   # filled in by the env scripts below
-```
+| Setting | Environment variable | Default |
+|---|---|---|
+| `npz_dir` | `PANTS_NPZ_DIR` | the npz cache used so far on Discovery (`configs/discovery.yaml`) |
+| `train_csv` | `PANTS_TRAIN_CSV` | `PanTS_train.csv` next to it (`configs/discovery.yaml`) |
+| `test_csv` | `PANTS_TEST_CSV` | `PanTS_test.csv` next to it (`configs/discovery.yaml`) |
+| `work` | `PB_WORK_ROOT` | `<roots.work_root>/pants_benchmark` from `configs/site.yaml` |
+| `gpu_time`, `segments` | | 48:00:00 and 4: one training job runs up to 48 h, four are chained per model |
 
-Create the environments (each script prints the line to paste under `benchmark.envs`):
+Slurm account, QOS, partitions and GPU request come from the `slurm:` section of `configs/site.yaml`, as for the rest
+of the repository. On another cluster, set the three paths in `benchmark:` (template in `configs/site.example.yaml`).
+
+**Environments.** One conda environment per model, created at `<work>/envs/pb_<name>`, where `pb.py` finds it without
+any configuration:
 
 ```bash
-bash pants_benchmark/envs/base.sh    /path/to/envs/pb_base       # data conversion + evaluation (CPU)
-bash pants_benchmark/envs/nnunet.sh  /path/to/envs/pb_nnunet     # official PanTS nnU-Net fork (nnunetv2 2.8.1)
-bash pants_benchmark/envs/unetpp.sh  /path/to/envs/pb_unetpp     # UNet++ (nnU-Net v1.6.4 fork, batchgenerators 0.21)
-bash pants_benchmark/envs/mednext.sh /path/to/envs/pb_mednext    # MedNeXt (nnU-Net v1 fork)
+bash pants_benchmark/envs/base.sh       # data conversion + evaluation (CPU)
+bash pants_benchmark/envs/nnunet.sh     # official PanTS nnU-Net fork (nnunetv2 2.8.1)
+bash pants_benchmark/envs/unetpp.sh     # UNet++ (nnU-Net v1.6.4 fork, batchgenerators 0.21)
+bash pants_benchmark/envs/mednext.sh    # MedNeXt (nnU-Net v1 fork)
 ```
 
-The PyTorch build defaults to CUDA 12.1 wheels; set `PB_TORCH_INDEX` for another CUDA version. UNet++ and MedNeXt
-cannot share an environment (they need different `batchgenerators` versions).
+PyTorch is pinned to 2.5.1 with CUDA 12.1 wheels; set `PB_TORCH_INDEX` for another CUDA build. Do not use a newer
+PyTorch for UNet++ and MedNeXt: their checkpoints are loaded with `torch.load` defaults that changed in 2.6. UNet++ and
+MedNeXt cannot share an environment (different `batchgenerators` versions). These scripts have not been executed yet
+(section 2); if one fails, report the error and the output of `conda list` rather than changing versions.
 
 Check:
 
 ```bash
-python3 pants_benchmark/pb.py check                 # paths, environments, third_party
+python3 pants_benchmark/pb.py check                 # every path "ok", every env "found", third_party listed
 python3 pants_benchmark/eval/pants_eval.py --selftest
 python3 pants_benchmark/tests/test_data.py
 ```
 
 `pb.py` needs PyYAML in the login-node Python. If `python3` there has no `yaml`, set `PB_PYTHON=/path/to/env/bin/python`
-before calling the drivers in `run/`.
+before calling the env scripts and the drivers in `run/`.
 
 ---
 
@@ -199,12 +222,17 @@ differences for that reason alone.
 
 ## 7. Models
 
-One driver runs a model end to end. Each stage is a separate job; training is a chain of jobs that resume.
+Each stage is a separate job; training is a chain of jobs that resume.
 
 ```bash
-bash pants_benchmark/run/10_train_eval.sh MODEL                    # raw -> preprocess -> train -> predict -> eval
+bash pants_benchmark/run/05_smoke.sh [MODEL ...]                   # 6-case test of every stage (default: all three models)
+bash pants_benchmark/run/20_launch_all.sh [MODEL ...]              # full run of the given models (default: nnunet unetpp mednext)
+bash pants_benchmark/run/10_train_eval.sh MODEL                    # one model: raw -> preprocess -> train -> predict -> eval
 bash pants_benchmark/run/10_train_eval.sh MODEL train predict eval # re-submit from a given stage (safe: finished work is skipped)
 ```
+
+`20_launch_all.sh` makes the second nnU-Net v1 model wait for the first one's preprocessing. Set `PB_AFTER=<job id>` to make everything wait for another job. With the defaults one model is 2 CPU
+jobs, 4 chained GPU training jobs, 4 prediction array tasks and 1 evaluation job.
 
 Results land in `<work>/results/<model>/metrics.json`. If the last training job hits the wall time, Slurm cancels
 predict and eval; submit `MODEL train predict eval` again.
@@ -213,8 +241,11 @@ Two things the drivers do on purpose:
 
 - **Training runs on all training cases (`fold all`) and skips nnU-Net's final validation pass.** With `fold all`
   nnU-Net would otherwise run inference on every training case after the last epoch (days of GPU time).
-- **Set `PB_V1_COMPRESSED=1` for UNet++ and MedNeXt** unless there is room for 1.8 TB of unpacked arrays per model.
-  It makes data loading slower (more CPU per batch); give the training job 16 or more CPUs.
+- **UNet++ and MedNeXt read the compressed preprocessed files** instead of unpacking them to `.npy` (1.8 TB per
+  model). Data loading costs more CPU per batch, so the training job asks for 16 CPUs. `PB_V1_UNPACK=1` restores
+  nnU-Net v1's default if the disk allows.
+- **Options are environment variables** (`PB_*`, listed at the top of `run/10_train_eval.sh`). They are written into
+  each job script at submission, so a job does not depend on the shell that submitted it.
 
 ### 7.1 nnU-Net: the official PanTS recipe
 
@@ -244,7 +275,7 @@ lands near the published 50.9% DSC, the data path is sound for every other model
 | Trainer | `nnUNetPlusPlusTrainerV2_DS` (ours, see below); SGD 0.01, Nesterov 0.99, poly; 1000 x 250; Dice + CE |
 
 ```bash
-PB_V1_COMPRESSED=1 bash pants_benchmark/run/10_train_eval.sh unetpp
+bash pants_benchmark/run/10_train_eval.sh unetpp
 ```
 
 **Decision needed before the full run.** At the pinned commit the repository's loss is computed on one output only,
@@ -252,7 +283,8 @@ and it is the shallowest head (`x[-1]` = X0_1), while inference uses the deepest
 heads is commented out. As committed, the path that produces the prediction receives no gradient.
 `models/unetpp/nnUNetPlusPlusTrainerV2_DS.py` changes only the loss wrapper: it applies the loss to all heads with
 equal weights, which is the authors' own commented-out code and the deep supervision described in the UNet++ paper.
-This reading comes from the source only; it has not been confirmed by a gradient check. The UNet++ author is the PI: **ask which loss the benchmark entry should use** (section 8).
+This reading comes from the source only; it has not been confirmed by a gradient check. `20_launch_all.sh` trains
+UNet++ with the `_DS` trainer; leave `unetpp` out of its arguments to wait for the answer. The UNet++ author is the PI: **ask which loss the benchmark entry should use** (section 8).
 To run the repository's trainer unchanged instead: `PB_UNETPP_TRAINER=nnUNetPlusPlusTrainerV2`.
 
 ### 7.3 MedNeXt
@@ -265,7 +297,8 @@ To run the repository's trainer unchanged instead: `PB_UNETPP_TRAINER=nnUNetPlus
 | Cost | Reported elsewhere: about 68 h on one A100 40 GB for L kernel 3; kernel 5 adds about 233 h |
 
 ```bash
-PB_V1_COMPRESSED=1 PB_AFTER=<unetpp preprocess job id> bash pants_benchmark/run/10_train_eval.sh mednext
+PB_AFTER=<unetpp preprocess job id> bash pants_benchmark/run/10_train_eval.sh mednext
+# or simply: bash pants_benchmark/run/20_launch_all.sh unetpp mednext   (handles the ordering)
 ```
 
 Default is size L, kernel 3: a configuration of the paper that needs a single training. The paper's headline model is
@@ -286,18 +319,19 @@ an adapter that should not be improvised; the plan, the original hyper-parameter
 ## 8. Order of work
 
 1. Setup (section 4). Report `pb.py check`.
-2. `run/00_data.sh`. Report the inspection and the two summaries. **Stop if a gate fails or the test set is incomplete.**
-3. Evaluate the three official checkpoints on the converted test set (nnU-Net first; MedFormer and R-Super with the
-   R-Super inference code on the npz test cases). This shows what the cache geometry does to published numbers before
-   any training. For nnU-Net: `nnUNetv2_predict_from_modelfolder` with the Hugging Face model folder, then `eval/pants_eval.py`.
-4. **Smoke-test each model on the cluster before the full run** (a 6-case dataset under another id, 2 short epochs,
-   then prediction and evaluation; about 15 minutes of GPU time per model):
-   `PB_DATASET_ID=991 PB_LIMIT=6 PB_SMOKE_EPOCHS=2 PB_SMOKE_ITERS=20 PB_PARTS=1 bash pants_benchmark/run/10_train_eval.sh MODEL`.
-   The GPU stages (train, predict, eval) have not been run anywhere yet (`docs/SMOKE_TEST.md`); this is where a script
-   error would show. The metrics of a smoke run are meaningless. Report the outcome, then delete `*991*` outputs.
-5. Start the three trainings as soon as GPUs are free, nnU-Net first:
-   `nnunet`, then `unetpp` (after the loss decision; the preprocessing can start now), then `mednext`.
-6. While they train: answer the open questions below and script the remaining models in the order of
+2. `bash pants_benchmark/run/00_data.sh 16`. Report the inspection and the two summaries.
+   **Stop if a gate fails or the test set is incomplete.**
+3. `bash pants_benchmark/run/05_smoke.sh`. The GPU stages (train, predict, eval) have not been run anywhere yet
+   (`docs/SMOKE_TEST.md`); this is where a script error would show, within minutes. Pass: every job `COMPLETED` and
+   `<work>/results/<model>_id991/metrics.json` has `"status": "OK"`. The numbers of a smoke run are meaningless.
+   If a model fails, report the last 40 lines of its log and continue with the models that passed. Then delete the
+   `*991*` folders under `<work>`.
+4. `bash pants_benchmark/run/20_launch_all.sh` (or name the models that passed the smoke test). nnU-Net is the
+   reference run: its result tells whether the data path is sound.
+5. In parallel, evaluate the three official checkpoints on the converted test set (nnU-Net first; MedFormer and R-Super
+   with the R-Super inference code). This shows what the cache geometry does to published numbers. For nnU-Net:
+   `nnUNetv2_predict_from_modelfolder` with the Hugging Face model folder, then `eval/pants_eval.py`.
+6. While the models train: get the open questions below answered and script the remaining models in the order of
    `docs/REMAINING_MODELS.md`.
 
 Open questions for the PI (also in `docs/REMAINING_MODELS.md`):
@@ -338,7 +372,8 @@ Weights and predictions go to the release storage, not to git.
 pants_benchmark/
   README.md               this runbook
   pb.py                   job helper: reads configs/site.yaml, writes and submits Slurm scripts
-  run/                    drivers: 00_data.sh, 10_train_eval.sh
+  run/                    drivers: 00_data.sh, 05_smoke.sh, 10_train_eval.sh, 20_launch_all.sh
+  configs/discovery.yaml  default dataset paths
   data/                   inspect_npz.py, npz_to_nifti.py, build_nnunet_raw.py, labels.py, common.py
   eval/pants_eval.py      the evaluation script
   models/<name>/          stage scripts and the few files we add per model
@@ -355,11 +390,11 @@ pants_benchmark/
 
 | Symptom | Cause and fix |
 |---|---|
-| `benchmark.envs.<name> missing` | Run `envs/<name>.sh` and paste the printed line into `configs/site.yaml` |
+| ``environment `<name>` not found`` | Run `bash pants_benchmark/envs/<name>.sh` (default place `<work>/envs/pb_<name>`), or set `benchmark.envs.<name>` in `configs/site.yaml` |
 | `sbatch: QOSMaxSubmitJobPerUserLimit` | The driver submits up to 5 + `segments` + prediction array jobs per model. Lower `segments`, set `PB_PARTS=1`, or submit stage by stage |
 | Inspection fails on `lesion_channel_matches_csv` | Wrong channel names. Check `<npz_dir>/list/label_names.yaml`; report the per-channel volume table printed by the script |
 | Many cases `HU not restorable` | The cache was not written by `nii2npz.py` (different clip or normalisation). Stop and report the value ranges |
 | UNet++: `cannot import name 'MultiThreadedAugmenter'` | `batchgenerators` is not 0.21 in the `unetpp` environment |
-| v1 training starts "unpacking dataset" and fills the disk | `PB_V1_COMPRESSED=1` was not set |
+| v1 training starts "unpacking dataset" and fills the disk | `PB_V1_UNPACK` is set in the submitting shell; unset it and re-submit the training stage |
 | Predict stage: "training not finished" | The training chain ended at the wall time. Submit `MODEL train predict eval` again |
 | `nnUNetTrainer_onlyMirror01_PanCrop` not found | `third_party/nnUNet-PanTS-regions` is missing or `nnUNet_extTrainer` is unset (the stage script sets it) |

@@ -7,7 +7,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'.git', '__pycache__', '.pytest_cache', 'work', 'runs', 'third_party'}
-SKIP_FILES = {'site.yaml'}
+SKIP_FILES = {'site.yaml', 'discovery.yaml'}       # discovery.yaml: the default dataset paths of pants_benchmark, committed on purpose
 GENERIC = [re.compile(p) for p in (
     r'(?<![\w.])/(gpfs|home|scratch|work|data|mnt|lustre|project)\d*/[\w.-]+',   # absolute cluster paths
     r'\b(?:\d{1,3}\.){3}\d{1,3}\b',                                              # IPv4

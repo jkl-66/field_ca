@@ -1,5 +1,7 @@
 #!/bin/bash
 # MedNeXt (MIC-DKFZ/MedNeXt, nnU-Net v1 fork, package nnunet_mednext). One stage per call, inside a pb.py job, environment `mednext`.
+# Training reads the compressed preprocessed files by default (nothing is unpacked to disk); PB_V1_UNPACK=1 unpacks them
+# to .npy first (faster loading, about 1.8 TB per model on the full dataset).
 # usage: stage.sh raw|preprocess|train|train_k5|predict|eval        (PB_MEDNEXT_SIZE = S|B|M|L, default L; see README)
 set -euo pipefail
 M=$PB_WORK/v1                                     # raw + cropped data are shared with UNet++
@@ -11,7 +13,7 @@ T3=nnUNetTrainerV2_MedNeXt_${SIZE}_kernel3; T5=nnUNetTrainerV2_MedNeXt_${SIZE}_k
 TRAINER=nnUNetTrainerV2_MedNeXt_${SIZE}_kernel${K}
 TAG=""; [ "$ID" = 901 ] || TAG=_id$ID
 PRED=$PB_WORK/mednext/pred_test_${SIZE}_k${K}$TAG; NP=${PB_CPUS:-8}
-COMMON="--pkg nnunet_mednext --task $TASK --plans $PLANS --network $NET ${PB_V1_COMPRESSED:+--use_compressed_data} ${PB_SMOKE_EPOCHS:+--smoke_epochs $PB_SMOKE_EPOCHS} ${PB_SMOKE_ITERS:+--smoke_iters $PB_SMOKE_ITERS}"
+COMMON="--pkg nnunet_mednext --task $TASK --plans $PLANS --network $NET $([ -n "${PB_V1_UNPACK:-}" ] || echo --use_compressed_data) ${PB_SMOKE_EPOCHS:+--smoke_epochs $PB_SMOKE_EPOCHS} ${PB_SMOKE_ITERS:+--smoke_iters $PB_SMOKE_ITERS}"
 case "$1" in
   raw)
     python $PB_ROOT/data/build_nnunet_raw.py --format v1 --nifti $PB_NIFTI --raw $nnUNet_raw_data_base --id $ID ${PB_LIMIT:+--limit_tr $PB_LIMIT --limit_te $PB_LIMIT} ;;

@@ -145,6 +145,14 @@ def test_end_to_end_scripts():
             if r.returncode != 0 and ('privilege' in r.stderr or 'WinError 1314' in r.stderr):
                 print('  (symlinks not permitted on this machine: dataset-folder step skipped)'); return
             assert r.returncode == 0, r.stderr
+        r = subprocess.run([sys.executable, str(D / 'build_nnunet_raw.py'), '--format', 'v2', '--nifti', str(d / 'nifti'), '--raw', str(d / 'v2s'),
+                            '--id', '991', '--limit_tr', '4', '--limit_te', '2'], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        ds = d / 'v2s' / 'Dataset991_PanTS'
+        tr4 = sorted(f.name[:-7] for f in (ds / 'labelsTr').iterdir())
+        assert len(tr4) == 4 and len(list((ds / 'imagesTs').iterdir())) == 2
+        kinds = [json.loads((d / 'nifti' / 'Tr' / c / 'receipt.json').read_text())['lesion_voxels'] > 0 for c in tr4]
+        assert sum(kinds) == 2, kinds                                             # half with a lesion, half without
         dj = json.loads((d / 'v2' / 'Dataset901_PanTS' / 'dataset.json').read_text())
         assert dj['numTraining'] == 5 and dj['labels']['pancreas'] == [17, 18, 19, 20, 21, 28] and dj['labels']['pancreatic_lesion'] == 28
         d1 = json.loads((d / 'v1' / 'nnUNet_raw_data' / 'Task901_PanTS' / 'dataset.json').read_text())

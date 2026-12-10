@@ -36,10 +36,15 @@ def main():
     nif = Path(a.nifti)
     tr = [x for x in (nif / 'Tr_ids.txt').read_text().split() if x]; te = [x for x in (nif / 'Te_ids.txt').read_text().split() if x]
     assert not set(tr) & set(te), 'train/test overlap: %s' % sorted(set(tr) & set(te))[:5]
-    if a.limit_tr or a.limit_te:                    # smoke only: lesion cases first so that every label can occur
-        def les(split, c): return json.loads((nif / split / c / 'receipt.json').read_text())['lesion_voxels'] > 0
-        if a.limit_tr: tr = sorted(tr, key=lambda c: (not les('Tr', c), c))[:a.limit_tr]
-        if a.limit_te: te = sorted(te, key=lambda c: (not les('Te', c), c))[:a.limit_te]
+    if a.limit_tr or a.limit_te:                    # smoke only: half lesion cases, half lesion-free cases (first ids of each kind)
+        def pick(split, ids, k):
+            pos, neg = [], []
+            for c in sorted(ids):
+                (pos if json.loads((nif / split / c / 'receipt.json').read_text())['lesion_voxels'] > 0 else neg).append(c)
+                if len(pos) >= k // 2 and len(neg) >= k - k // 2: break
+            return sorted(pos[:k // 2] + neg[:k - k // 2])
+        if a.limit_tr: tr = pick('Tr', tr, a.limit_tr)
+        if a.limit_te: te = pick('Te', te, a.limit_te)
     if a.format == 'v2':
         d = Path(a.raw) / ('Dataset%03d_%s' % (a.id, a.name))
     else:
