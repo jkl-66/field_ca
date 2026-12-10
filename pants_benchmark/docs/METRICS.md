@@ -33,8 +33,8 @@ Script A sorts the sweep points with `np.argsort(x)` (numpy's default, unstable 
 specificity while the sensitivity changes, and the order of such ties decides which sensitivity is joined to the next
 specificity. The result therefore depends on the numpy build. `pants_eval.py` uses a stable sort, which keeps the
 threshold order (the step function of the sweep), reports that as `AUC`, and reports the unstable variant as
-`extra.AUC_numpy_default_argsort`. In random cohorts with a handful of positives the two differed by up to 0.02; the
-size of the gap on the 901 test cases has not been measured yet.
+`extra.AUC_numpy_default_argsort`. On the official nnU-Net predictions for the 901 test cases the two are 0.9111 (stable) and 0.9108 (numpy default on
+that machine); in random cohorts with a handful of positives they differed by up to 0.02.
 
 ## 3. Validation against the official model
 

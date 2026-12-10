@@ -7,7 +7,7 @@ every training case; that step is skipped here (test-set inference is `stage.sh 
 Resume is automatic (checkpoint_final -> nothing to do; checkpoint_latest/best -> continue), as with `--c`.
 Smoke-test switches (never for benchmark numbers): --smoke_epochs N --smoke_iters M.
 """
-import argparse, os
+import argparse, os, sys
 
 import torch
 from torch.backends import cudnn
@@ -30,7 +30,14 @@ def main():
         cudnn.deterministic = False; cudnn.benchmark = True
     print('TRAINER %s epochs %d iters/epoch %d lr %s' % (a.trainer, tr.num_epochs, tr.num_iterations_per_epoch, tr.initial_lr), flush=True)
     tr.run_training()
-    print('TRAINING FINISHED:', tr.output_folder)
+    final = os.path.join(tr.output_folder, 'checkpoint_final.pth')
+    assert os.path.isfile(final), 'run_training returned without %s' % final
+    print('TRAINING FINISHED:', tr.output_folder, flush=True)
+    # Leave without interpreter teardown. With torch.compile enabled (the nnU-Net default, as in the official run) the
+    # process otherwise aborts at exit ("terminate called without an active exception", exit code 134) although training
+    # is complete and every file is written; Slurm would then mark the job FAILED and cancel prediction and evaluation.
+    sys.stdout.flush(); sys.stderr.flush()
+    os._exit(0)
 
 
 if __name__ == '__main__':
