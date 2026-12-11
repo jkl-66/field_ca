@@ -15,4 +15,4 @@ export MASTER_ADDR=127.0.0.1 MASTER_PORT=$((20000 + RANDOM % 20000)) WORLD_SIZE=
 until_final "$W/out/PanTS/epoch_$((EPOCHS - 1)).pth" python -W ignore "$CODE/train.py" --dist True --local_rank 0 \
   --backbone swinunetr --pretrain "$PB_WEIGHTS/swin_unetr.base_5000ep_f48_lr2e-4_pretrained.pt" --word_embedding "$CODE/pretrained_weights/txt_encoding.pth" \
   --data_root_path "$D/" --data_txt_path "$D/" --dataset_list PanTS --datasetkey 10_07 --log_name PanTS \
-  --num_samples 4 --max_epoch $EPOCHS --warmup_epoch 3 --store_num 1 --num_workers $((PB_CPUS - 2)) $R
+  --num_samples 4 --max_epoch $EPOCHS --warmup_epoch 3 --store_num 1 --num_workers $((PB_CPUS > 12 ? 10 : PB_CPUS - 2)) $R

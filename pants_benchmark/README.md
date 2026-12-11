@@ -75,7 +75,7 @@ What differs from the original repositories:
 
 Time for the full training, estimated from the first epochs of runs on one A800 (with 28 labels): `uniseg` 9 h, `lhunet` 14 h, `nnunet` 42 h, `mednext` 68 h, `unetpp` 86 h,
 `universal` 100 to 170 h. Not measured: `suprem` and `genesis` (about a week expected), `transunet3d`. GPU memory requested: 16 GB for `nnunet`
-and `lhunet`, 40 GB for `suprem`, `genesis` and `universal`, 24 GB for the others.
+and `lhunet`, 40 GB for `suprem`, `genesis`, `universal` and `transunet3d`, 24 GB for the others.
 
 ## Preprocessing
 
