@@ -149,6 +149,8 @@ Recommended base: the `totalsegmentator` recipe (matches the paper). Changes:
 
 ### 1.6 Default benchmark entry
 
+**Decision (2026-12-11): the pancreas recipe is used** (`pancreas_tumor_detection/train.py`, Swin UNETR), because it is the authors' own code for this task. The text below was written before.
+
 Swin UNETR fine-tuned with the TotalSegmentator recipe [inferred]. Reasons: the paper's stated fine-tuning settings match this code path; the repo's fine-tuning README and scripts default to `arch=swinunetr` (`totalsegmentator/README.md:59,67`, `hg.sh:35`); the paper's efficiency analysis uses Swin UNETR (Fig. 2 caption) and its tumour-classification comparison is against a Swin UNETR baseline (Fig. 3). The pancreas recipe's own default is SegResNet (`pancreas_tumor_detection/run.sh:4`); it is a reasonable second entry but its settings are not in the paper. The PanTS table does not say which backbone its SuPreM row used.
 
 ### 1.7 Environment
@@ -345,6 +347,7 @@ Swin UNETR backbone with CLIP ViT-B/32 text embedding [paper App. C.2]. U-Net is
 
 - The PanTS table cites arXiv 2102.04306 and Beckschen/TransUNet (`PanTS/README.md:84`). That paper and repo are **2D**: R50-ViT-B/16 on 224x224 axial slices, with 3D volumes predicted slice by slice and stacked (2102.04306 Sec. 4.2; `TransUNet/utils.py:61-80`).
 - 3D TransUNet (2310.07781) is built on nnU-Net with a ViT bottleneck and a query-based mask-classification decoder. It is a different model under a similar name.
+- **Decision (2026-12-11): the benchmark uses 3D TransUNet** (section 4b, `models/transunet3d`), because PanTS is a 3D task. The text below was written before.
 - Recommendation [inferred]: the row named "TransUNet" should be the 2D slice pipeline, because that is what the citation and repo define and it is how the paper itself evaluates 3D CT. If a 3D-native model is wanted, report 3D TransUNet as a separately named row. Which one the PanTS authors intended is not documented; the row is empty.
 
 ### 4.2 Hyper-parameters (2D TransUNet)

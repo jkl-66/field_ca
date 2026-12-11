@@ -1,5 +1,5 @@
 #!/bin/bash
 # UNet++: complete training on PanTS. Run on a login node:  bash pants_benchmark/train/unetpp.sh
-# Settings of the official repository (3D UNet++ on nnU-Net v1): patch and batch from its planner, SGD 0.01 (Nesterov 0.99,
-# wd 3e-5, poly 0.9), Dice + CE with deep supervision on all heads, 1000 epochs x 250 iterations, from scratch.
+# The repository's command nnUNet_train: SGD 0.01, 1000 epochs x 250 iterations, batch 2, from scratch. Labels: pancreas, lesion.
+# The loss covers all outputs (added trainer file, see models/unetpp/train.sh); the repository's covers only the shallowest one.
 exec bash "$(dirname "$0")/../lib/launch.sh" unetpp

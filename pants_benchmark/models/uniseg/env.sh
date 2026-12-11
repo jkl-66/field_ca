@@ -6,6 +6,7 @@ pip install -q --no-deps batchgenerators==0.25.1 gdown==5.2.0 beautifulsoup4 sou
 pip install -q --no-deps nnunet==1.7.0
 SP=$(python -c "import site; print(site.getsitepackages()[0])")
 rm -rf "$SP/nnunet"; cp -r "$PB_THIRD/UniSeg/Downstream/nnunet" "$SP/nnunet"
-cp "$PB_ROOT/models/uniseg/UniSeg_Trainer_DS_PanTS.py" "$SP/nnunet/training/network_training/"
+# README: "Update the address of the pre-trained model in UniSeg_Trainer_DS.py (line 97)". Done in the installed copy only
+T="$SP/nnunet/training/network_training/UniSeg_Trainer_DS.py"; sed -i "s#^\( *pretrain_path = \).*#\1\"$PB_WEIGHTS/UniSeg.model\"#" "$T"; grep -q "pretrain_path = \"$PB_WEIGHTS/UniSeg.model\"" "$T"
 nnUNet_raw_data_base=/tmp nnUNet_preprocessed=/tmp RESULTS_FOLDER=/tmp python -c "
-from nnunet.training.network_training.UniSeg_Trainer_DS_PanTS import UniSeg_Trainer_DS_PanTS"
+from nnunet.training.network_training.UniSeg_Trainer_DS import UniSeg_Trainer_DS"

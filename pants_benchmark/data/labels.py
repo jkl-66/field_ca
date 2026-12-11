@@ -19,6 +19,15 @@ OFFICIAL = {
 LESION_ID = 28
 PANCREAS_REGION = (17, 18, 19, 20, 21, 28)          # official dataset.json: 'pancreas' is the union of these ids
 
+
+def pancreas_lesion(a):
+    """Official ids -> 0 background, 1 pancreas (with head, body, tail and duct), 2 pancreatic lesion (tumour)."""
+    import numpy as np
+    t = np.zeros(256, np.uint8); t[list(PANCREAS_REGION)] = 1; t[LESION_ID] = 2
+    return t[a]
+
+
+
 # channel names that mean the same structure as an official class
 ALIASES = {'celiac_artery': ('celiac_artery', 'celiac_trunk', 'celiac_aa'), 'gall_bladder': ('gall_bladder', 'gallbladder')}
 

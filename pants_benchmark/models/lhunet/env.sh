@@ -5,7 +5,6 @@ pip install -q torch==2.5.1 torchvision==0.20.1 --index-url https://download.pyt
 S="$PB_ENV/src"; rm -rf "$S"; mkdir -p "$S"
 cp -r "$PB_THIRD/nnUNet_v2.6.2" "$S/nnUNet"; cp -r "$PB_THIRD/LHUNet/src" "$PB_THIRD/LHUNet/dcn" "$S/"
 (cd "$S" && python src/move_files.py)
-cp "$PB_ROOT/models/lhunet/lhunetPanTSTrainer.py" "$S/nnUNet/nnunetv2/training/nnUNetTrainer/"
 pip install -q -e "$S/nnUNet" monai==1.4.0 fvcore==0.1.5.post20221221 medpy==0.5.2 timm==1.0.12 setuptools==75.8.0 wheel ninja numpy==1.26.4 nibabel==5.4.2 pyyaml==6.0.3
 # the deformable convolution (CUDA extension D3D). Its setup.py insists on a visible GPU, which a login node does not have;
 # compiling does not need one.
@@ -18,4 +17,4 @@ sys.argv = ['setup.py', 'install', '--single-version-externally-managed', '--rec
 exec(compile(open('setup.py').read(), 'setup.py', 'exec'), {'__name__': '__main__', '__file__': 'setup.py'})")
 nnUNet_raw=/tmp nnUNet_preprocessed=/tmp nnUNet_results=/tmp python -c "
 import torch, D3D
-from nnunetv2.training.nnUNetTrainer.lhunetPanTSTrainer import lhunetPanTSTrainer"
+from nnunetv2.training.nnUNetTrainer.lhunetSynapseTrainer import lhunetSynapseTrainer"

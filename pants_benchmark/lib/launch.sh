@@ -43,7 +43,7 @@ step() {   # step NAME ENV CPUS MEM HOURS DEPENDENCY COMMAND   -> sets JOB (empt
   say "$name: submitted as job $JOB"
 }
 step pants_data data 32 160 48 "" "python $PB_ROOT/data/prepare.py"; DATA=$JOB
-step "$PRE_NAME" "$M" "$PRE_CPUS" "$PRE_MEM" "$PRE_HOURS" "$DATA" "bash $PB_ROOT/models/$M/run.sh preprocess"; PRE=${JOB:-$DATA}
+step "$PRE_NAME" "$M" "$PRE_CPUS" "$PRE_MEM" "$PRE_HOURS" "$DATA" "bash $PB_ROOT/models/$M/preprocess.sh"; PRE=${JOB:-$DATA}
 $SL --name "pants_${M}_train" --env "$PB_WORK/envs/$M" --gpu-mem "$GPU_MEM" --cpus "$CPUS" --mem "$MEM" --hours "$HOURS" --chain \
-    ${PRE:+--afterok $PRE} -- "bash $PB_ROOT/models/$M/run.sh train" | sed "s/^/[$M] pants_${M}_train: submitted as job /"
+    ${PRE:+--afterok $PRE} -- "bash $PB_ROOT/models/$M/train.sh" | sed "s/^/[$M] pants_${M}_train: submitted as job /"
 say "logs: $PB_WORK/logs/pants_${M}_*.out      queue: squeue -u $USER"

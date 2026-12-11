@@ -8,7 +8,7 @@ gradient. This trainer changes nothing else: it only replaces the loss wrapper b
 sum over all heads against the full-resolution target (every UNet++ head is full resolution), with the trainer's weights
 (ds_loss_weights is None in nnUNetPlusPlusTrainerV2, i.e. weight 1 for every head = the deep supervision of the paper).
 
-It is copied into the UNet++ package by pants_benchmark/envs/unetpp.sh because nnU-Net v1 only finds trainers inside
+It is copied into the UNet++ package by pants_benchmark/models/unetpp/env.sh because nnU-Net v1 only finds trainers inside
 nnunet/training/network_training/.
 """
 from torch import nn

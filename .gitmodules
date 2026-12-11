@@ -34,10 +34,6 @@
 	path = pants_benchmark/third_party/CLIP-Driven-Universal-Model
 	url = https://github.com/ljwztc/CLIP-Driven-Universal-Model.git
 	ignore = untracked
-[submodule "pants_benchmark/third_party/TransUNet"]
-	path = pants_benchmark/third_party/TransUNet
-	url = https://github.com/Beckschen/TransUNet.git
-	ignore = untracked
 [submodule "pants_benchmark/third_party/3D-TransUNet"]
 	path = pants_benchmark/third_party/3D-TransUNet
 	url = https://github.com/Beckschen/3D-TransUNet.git

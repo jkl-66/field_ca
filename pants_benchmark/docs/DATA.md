@@ -85,7 +85,7 @@ than the kidneys.
   lesion count in the metadata (40 positive, 192 negative, no exception).
 - **Conversion.** 12 PanTS cases were put through R-Super's scripts and converted back: HU and label maps are identical to the
   intermediate 1 mm images in every voxel.
-- **1.5 mm cache** of SuPreM, Models Genesis and the Universal Model: equal to MONAI's `Orientationd` + `Spacingd` up to rounding to
+- **1.5 mm cases** of SuPreM, Models Genesis and the Universal Model (`data/monai_cases.py`): equal to MONAI's `Orientationd` + `Spacingd` up to rounding to
   integer HU (at most 0.5 HU), labels identical.
 - Synthetic volumes put through a copy of `nii2npz.py` covered padding, one-sided clipping, channel mapping, orientation, and that a
   wrong channel order is refused.
@@ -97,12 +97,15 @@ all organs by id, then `pancreas` (17), `pancreas_body` (18), `pancreas_head` (1
 `pancreatic_duct` (21, when present), `pancreatic_lesion` (28). This matches the official nnU-Net `dataset.json`, where
 `pancreas` is the region `[17, 18, 19, 20, 21, 28]`.
 
+Every model except nnU-Net is then trained with three labels made from this map (`labels.pancreas_lesion`): ids 17 to 21 become 1 (pancreas),
+id 28 becomes 2 (lesion), everything else 0.
+
 ## 6. Consequences for the benchmark
 
 - **Grid.** All models are trained and scored on the 1 mm grid of the cache. Published nnU-Net numbers are on the
   native grid.
 - **Intensity.** HU outside [-991, 500] are gone. This does not touch the windows used by nnU-Net (official clip
-  [-1000, 456]), SuPreM, the Universal Model or TransUNet. Models Genesis ([-1000, 1000]) sees saturated bone.
+  [-1000, 456]), SuPreM or the Universal Model. Models Genesis ([-1000, 1000]) sees saturated bone.
 - **Through-plane resampling** is nearest neighbour for thick-slice scans.
 - **Classes.** `pancreatic_duct` is absent. The lesion metrics do not depend on it.
 - **Sharing between frameworks.** The z-scored npz is the native input of MedFormer and R-Super only. Every other

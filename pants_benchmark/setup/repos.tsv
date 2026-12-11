@@ -7,9 +7,8 @@ LHUNet	https://github.com/xmindflow/LHUNet.git	63e2f45e4533257974381b81f054aa63c
 UniSeg	https://github.com/yeerwen/UniSeg.git	e3ae40de3b1c492e1cbaffbdeafa2980ebf6dba8	UniSeg
 SuPreM	https://github.com/MrGiovanni/SuPreM.git	3e729951c61f729cd2fa6ceefa8e021bcfcd4985	SuPreM
 ModelsGenesis	https://github.com/MrGiovanni/ModelsGenesis.git	4c6c3bdee39e27c20622f1e9a2a8186833e97ceb	Models Genesis
-CLIP-Driven-Universal-Model	https://github.com/ljwztc/CLIP-Driven-Universal-Model.git	43c12399cc98a40f447342a8dc2cecae5edae84c	Universal Model
-TransUNet	https://github.com/Beckschen/TransUNet.git	02ef0010b36eb8328b5e689eadaf613602edf9b8	TransUNet (2D, the repository cited by the PanTS table)
-3D-TransUNet	https://github.com/Beckschen/3D-TransUNet.git	9f18182f5f7b26fc81e2f2d70fb5c40ee8a58908	TransUNet 3D variant (reference)
+CLIP-Driven-Universal-Model	https://github.com/ljwztc/CLIP-Driven-Universal-Model.git	0e91a57eca5d7e4e6373de448dc6644cf8c64989	Universal Model (the commit before 937725b, which broke the Dice loss of train.py)
+3D-TransUNet	https://github.com/Beckschen/3D-TransUNet.git	9f18182f5f7b26fc81e2f2d70fb5c40ee8a58908	3D TransUNet (nnU-Net v1 based)
 R-Super	https://github.com/MrGiovanni/R-Super.git	0cac36faaca4c331c98edefd7a78105076b84b63	MedFormer + R-Super training code, the npz preprocessing scripts
 CBIM-Medical-Image-Segmentation	https://github.com/yhygao/CBIM-Medical-Image-Segmentation.git	7c26979a96eb9fe057320e1db38680bae33786b8	MedFormer original code (reference)
 PanTS	https://github.com/MrGiovanni/PanTS.git	b11e88a846f26f10f972ffbc6a0a838c455d5711	PanTS official repo (download scripts, class map, benchmark table)

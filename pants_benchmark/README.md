@@ -12,7 +12,7 @@ bash pants_benchmark/train/uniseg.sh        # UniSeg
 bash pants_benchmark/train/suprem.sh        # SuPreM
 bash pants_benchmark/train/genesis.sh       # Models Genesis
 bash pants_benchmark/train/universal.sh     # CLIP-Driven Universal Model
-bash pants_benchmark/train/transunet.sh     # TransUNet
+bash pants_benchmark/train/transunet3d.sh   # 3D TransUNet
 ```
 
 Each script is the complete training of that model: it fetches the original code at a pinned commit, builds the model's
@@ -38,71 +38,69 @@ If a job fails, send the last 40 lines of its log; after a fix, run the same scr
 
 ## Models
 
-Every model keeps its original settings ([`docs/HYPERPARAMS.md`](docs/HYPERPARAMS.md), with the source of each value).
+Training always runs the **original repository's own command**. `third_party/` holds the repositories at a pinned commit; no file in them
+is changed. `models/<model>/train.sh` contains the command, `models/<model>/preprocess.sh` the preprocessing. One GPU per model.
 
-| Script | Network | Start | Optimiser | Length | Trained model (below the output folder) |
+| Script | Original training command | Start | Optimiser | Length | Trained model (below the output folder) |
 |---|---|---|---|---|---|
-| `nnunet` | ResEnc-M U-Net, official PanTS recipe and plans | scratch | SGD 0.01 | 1000 x 250 | `nnunet/results/.../fold_all/checkpoint_final.pth` |
-| `unetpp` | 3D UNet++ (nnU-Net v1) | scratch | SGD 0.01 | 1000 x 250 | `unetpp/results/.../all/model_final_checkpoint.model` |
-| `mednext` | MedNeXt-L, kernel 3 | scratch | AdamW 1e-3 | 1000 x 250 | `mednext/results/.../all/model_final_checkpoint.model` |
-| `lhunet` | LHU-Net, abdominal CT configuration | scratch | SGD 0.003 | 1000 x 250 | `lhunet/results/.../fold_all/checkpoint_final.pth` |
-| `uniseg` | UniSeg | released 11-task model | SGD 0.01 | 100 x 250 | `uniseg/results/.../all/model_final_checkpoint.model` |
-| `suprem` | Swin UNETR | released SuPreM weights | AdamW 1e-4 | 200 epochs | `suprem/results/best.pth`, `final.pth` |
-| `genesis` | 3D U-Net | released Genesis Chest CT weights | Adam 1e-3 | early stopping, at most 200 epochs | `genesis/results/best.pth` |
-| `universal` | Swin UNETR + CLIP text encoding | self-supervised Swin UNETR | AdamW 1e-4 | 2000 x 262 | `universal/results/best.pth`, `final.pth` |
-| `transunet` | R50-ViT-B_16, 2D | ImageNet-21k | SGD 0.01 | 14,000 iterations | `transunet/results/final.pth` |
+| `nnunet` | `nnUNetv2_train`, official PanTS trainer and plans | scratch | SGD 0.01 | 1000 x 250 | `nnunet/results/.../checkpoint_final.pth` |
+| `unetpp` | `nnUNet_train` (one added trainer file, see 1.) | scratch | SGD 0.01 | 1000 x 250 | `3labels/unetpp/results/.../model_final_checkpoint.model` |
+| `mednext` | `mednextv1_train`, MedNeXt-L kernel 3 | scratch | AdamW 1e-3 | 1000 x 250 | `3labels/mednext/results/.../model_final_checkpoint.model` |
+| `lhunet` | `nnUNetv2_train`, `lhunetSynapseTrainer` | scratch | SGD 0.003 | 1000 x 250 | `3labels/lhunet/results/.../checkpoint_final.pth` |
+| `uniseg` | `nnUNet_train`, `UniSeg_Trainer_DS` | released 11-task model | SGD 0.01 | 100 x 250 | `3labels/uniseg/results/.../model_final_checkpoint.model` |
+| `suprem` | `pancreas_tumor_detection/train.py`, Swin UNETR | released SuPreM weights | AdamW 5e-4 | 200 epochs | `3labels/suprem/results/PanTS/checkpoint_epoch_200.pth` |
+| `genesis` | the same `train.py`, U-Net | released Genesis weights | AdamW 1e-3 | 200 epochs | `3labels/genesis/results/PanTS/checkpoint_epoch_200.pth` |
+| `universal` | `train.py`, Swin UNETR | self-supervised Swin UNETR | AdamW 1e-4 | 524,000 iterations | `3labels/universal/out/PanTS/epoch_62.pth` |
+| `transunet3d` | 3D-TransUNet `train.py`, decoder-only | scratch | AdamW 3e-4 | 1000 x 250 | `3labels/transunet3d/results/.../model_final_checkpoint.model` |
 
-Run time and GPU memory, measured with these scripts on one A800 (80 GB) with 8 CPUs and six training cases. Only the first epochs
-were run (SuPreM and Models Genesis: to the end), so this shows that the trainings run, not how accurate the models become.
+MedFormer and R-Super already have official PanTS weights (Hugging Face `AbdomenAtlas/MedFormerPanTS`, `AbdomenAtlas/R-SuperPanTSMerlin`).
 
-| Model | Time | Full training, estimated | GPU requested |
-|---|---|---|---|
-| nnU-Net | 150 s per epoch | 42 h | 16 GB or more |
-| UNet++ | 310 s per epoch | 86 h | 24 GB or more |
-| MedNeXt | 245 s per epoch | 68 h | 24 GB or more |
-| LHU-Net | 50 s per epoch | 14 h | 16 GB or more |
-| UniSeg | 330 s per epoch | 9 h | 24 GB or more |
-| SuPreM, Models Genesis | depends on the number of cases | several days at most | 24 GB, 40 GB or more |
-| Universal Model | 180 to 310 s per epoch | 100 to 170 h | 40 GB or more |
-| TransUNet | 0.3 s per iteration | 1.2 h | 16 GB or more |
+**Labels.** The benchmark numbers use the lesion only. All models are trained with background, pancreas (1) and pancreatic lesion (2).
+Exception: `nnunet` is the official PanTS recipe and keeps its 28 classes (lesion = 28).
 
-MedFormer and R-Super already have official PanTS weights (Hugging Face `AbdomenAtlas/MedFormerPanTS`,
-`AbdomenAtlas/R-SuperPanTSMerlin`).
+What differs from the original repositories:
 
-Three places where "original" needed a decision:
+1. **UNet++ loss.** The repository applies the loss to the shallowest of its five outputs only, while prediction uses the deepest one, which
+   then receives a gradient of exactly zero (checked). The added file `models/unetpp/nnUNetPlusPlusTrainerV2_DS.py` is the repository's
+   trainer with the loss on all outputs, the deep supervision of the paper. `TRAINER` in `models/unetpp/train.sh` selects it.
+2. **Universal Model.** Pinned to commit `0e91a57`. The next code change (`937725b`) broke the Dice loss, so that `train.py` stops with an error.
+3. **UniSeg.** The path of the pre-trained model is entered in the installed copy of the trainer, as its README asks.
+4. **TransUNet** is the 3D version (arXiv 2310.07781) with the paper's setting for pancreatic tumours (decoder-only, AdamW 3e-4, batch 2).
+   The PanTS table cites the 2D paper, so the row should be called "3D TransUNet". The repository has no config for pancreas;
+   `models/transunet3d/decoder_only.yaml` is its tumour config with the changes listed in the file.
+5. **Training length on one GPU.** `transunet3d`: 125 epochs on 8 GPUs became 1000 on one. `universal`: the same number of optimiser steps as
+   the original. `suprem`: 200 epochs instead of 800, because one epoch of PanTS has 2.6 times as many cases.
+6. **Models Genesis** has no PyTorch training code for segmentation, so it uses the training code the same group published with SuPreM.
+7. The nnU-Net commands would finally predict all training cases. They are stopped when the final weights are written (`lib/until_final.sh`).
 
-1. **UNet++ loss.** At the pinned commit the repository applies the loss to the shallowest output only, while inference uses
-   the deepest one. A gradient check confirms that the output used for prediction and the deepest encoder stage receive a
-   gradient of exactly zero. `models/unetpp/nnUNetPlusPlusTrainerV2_DS.py` applies the loss to all outputs with equal
-   weights, the deep supervision described in the paper. Nothing else is changed.
-2. **TransUNet** is trained for the paper's 14,000 iterations. That was chosen for 18 CT scans; on PanTS the model sees only
-   about 340,000 of several million slices and may be undertrained. Change `ITERATIONS` in `models/transunet/run.sh` for a
-   longer run.
-3. **Models Genesis** publishes weights but no segmentation training code. Optimiser, loss, intensity range and stopping rule
-   are those of the paper, the patch size that of its README; crop sampling follows the SuPreM code.
+Time for the full training, estimated from the first epochs of runs on one A800 (with 28 labels): `uniseg` 9 h, `lhunet` 14 h, `nnunet` 42 h, `mednext` 68 h, `unetpp` 86 h,
+`universal` 100 to 170 h. Not measured: `suprem` and `genesis` (about a week expected), `transunet3d`. GPU memory requested: 16 GB for `nnunet`
+and `lhunet`, 40 GB for `suprem`, `genesis` and `universal`, 24 GB for the others.
 
 ## Preprocessing
 
-`data/prepare.py` turns the npz cache into NIfTI once ([`docs/DATA.md`](docs/DATA.md)): HU are recovered exactly from the
-z-scored images, the 42 mask channels become one label map with the official PanTS ids (lesion = 28), and the orientation is
-written into the header. Before anything is converted it checks the lesion channel against the lesion counts of the CSV, organ
-volumes and orientation. Afterwards every model applies its own original preprocessing (spacing, HU window, normalisation,
-patches). `nifti/SUMMARY.json` in the output folder lists converted, missing and failed cases.
+1. `data/prepare.py` (once, shared): R-Super npz to NIfTI with 1 mm spacing ([`docs/DATA.md`](docs/DATA.md)). HU are recovered from the
+   z-scored images, the 42 mask channels become one label map, the orientation is written into the header. Before converting it checks the
+   lesion channel against the lesion counts of the CSV, organ volumes and orientation. `nifti/SUMMARY.json` lists converted and missing cases.
+2. `models/<model>/preprocess.sh`: the three labels, then the model's own preprocessing. nnU-Net based models use nnU-Net's planning and
+   preprocessing (`data/build_nnunet_raw.py`, `data/nnunet_v1_preprocess.py`); `suprem`, `genesis` and `universal` get 1.5 mm cases in
+   exactly the folder layout their loaders read (`data/monai_cases.py`).
 
-Disk space below the output folder, estimated: NIfTI 0.5 TB (shared); `nnunet`, `lhunet` 0.55 TB each; `unetpp`, `mednext`,
-`uniseg` 0.7 TB each (plus 0.6 TB while preprocessing); `suprem`, `genesis`, `universal` 0.4 TB together; `transunet` 0.1 TB.
+Disk space, estimated: NIfTI 0.5 TB (shared); `nnunet`, `lhunet` 0.55 TB each; `unetpp`, `mednext`, `uniseg`, `transunet3d` 0.7 TB each
+(plus 0.6 TB while preprocessing); `suprem` with `genesis`, and `universal`, 0.1 to 0.2 TB each.
 
 ## Evaluation
 
 `eval/pants_eval.py` computes P-Sen, T-Sen, Spe, AUC and DSC from predicted label maps ([`docs/METRICS.md`](docs/METRICS.md)).
 It reproduces the published numbers of the official nnU-Net model (82.1 / 77.5 / 90.0 / 0.911 / 51.1 against 82.1 / 78.2 /
 90.1 / 0.912 / 51.9 on its model card).
+Predictions of the three-label models have the lesion as label 2: `--pred_label 2`, with `--gt_label 28` for the label maps in `nifti/Te`.
 
 ## Folder
 
 ```
-config.sh       the bodymaps paths              data/          npz cache -> NIfTI, nnU-Net dataset folders
-train/          one script per model            models/<m>/    env.sh, weights.sh, run.sh (preprocess, train), job.conf, our files
+config.sh       the bodymaps paths              data/          npz cache -> NIfTI, dataset folders of the models
+train/          one script per model            models/<m>/    preprocess.sh, train.sh, env.sh, weights.sh, job.conf
 lib/            launcher, Slurm, environments   third_party/   original repositories (git submodules, not edited)
 eval/           evaluation script               docs/          data format, hyper-parameters, metric definitions
 ```

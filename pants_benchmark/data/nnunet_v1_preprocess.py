@@ -2,7 +2,7 @@
 """nnU-Net v1 `plan_and_preprocess` (crop, fingerprint, plan, preprocess) for the v1 forks; -pl2d None. Same code and results as
 the stock command, with one saving: only the full-resolution stage, the one `3d_fullres` trains on, is written. The stock
 command also writes a low-resolution copy of the whole dataset that is used by the 3D cascade only.
-usage: plan_preprocess.py --pkg nnunet|nnunet_mednext --task 901 --planner CLASS --np N"""
+usage: nnunet_v1_preprocess.py --pkg nnunet|nnunet_mednext --task 901 --planner CLASS --np N"""
 import argparse, importlib, os, shutil
 from pathlib import Path
 
