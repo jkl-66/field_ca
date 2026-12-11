@@ -1,5 +1,9 @@
 # 2026-12-06 2,000-Case Synthesis Experiment Report
 
+## Core training data path note
+
+- Core data-path document for training setup: `docs/experiment_report/CORE_DATA_README.md`
+
 ## Additional report (2026-12-07)
 
 - NIfTI overwrite conversion summary: `docs/experiment_report/NIIGZ_CONVERSION_REPORT_2026-12-07.md`
