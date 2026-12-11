@@ -13,7 +13,8 @@
 #   PB_MEDNEXT_SIZE=S|B|M|L PB_MEDNEXT_KERNEL=3|5 PB_UNETPP_TRAINER=... PB_NPROC_DA=12 (see models/*/stage.sh).
 # Every PB_* variable set when a job is submitted is written into its job script, so a job does not depend on the
 # environment of the shell that submitted it.
-#   smoke test only: PB_LIMIT=6 PB_SMOKE_EPOCHS=2 PB_SMOKE_ITERS=20 PB_DATASET_ID=991
+#   smoke test only: PB_LIMIT=6 PB_SMOKE_EPOCHS=2 PB_SMOKE_ITERS=20 PB_DATASET_ID=991; PB_SMOKE_BATCH=1 for GPUs below 16 GB;
+#                    PB_DEVICE=cpu runs the nnU-Net prediction stage without a GPU
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PB="${PB_PYTHON:-python3} pants_benchmark/pb.py"

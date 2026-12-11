@@ -51,16 +51,16 @@ Each command prints the job ids it submitted. Do not start a step before the pre
 
 ---
 
-## 2. Status (2026-12-10)
+## 2. Status (2026-12-11)
 
 | Part | State | Verified how |
 |---|---|---|
 | Evaluation script | ready | Self-test; and on the official nnU-Net checkpoint it gives 82.1 / 77.5 / 90.0 / 0.911 / 51.1 against the model card's 82.12 / 78.15 / 90.13 / 0.912 / 51.88 ([`docs/METRICS.md`](docs/METRICS.md)) |
 | npz inspection, npz to NIfTI | ready | 12 real PanTS cases put through R-Super's own preprocessing: restored HU identical (max difference 0 HU), label maps identical; unit tests for padded volumes and for the NIfTI orientation |
-| nnU-Net (official recipe) | scripts written, **GPU stages not run** | Smoke test on 6 cases: dataset build and preprocessing with the official plans pass. Train, predict, eval: not run yet ([`docs/SMOKE_TEST.md`](docs/SMOKE_TEST.md)) |
-| UNet++ | scripts written, **GPU stages not run** | Smoke test: dataset build, planning and preprocessing pass; trainer imports. Train, predict, eval: not run yet. **Needs one decision** (section 7.2) |
-| MedNeXt | scripts written, **GPU stages not run** | Smoke test: dataset build, planning and preprocessing pass; trainer imports. Train, predict, eval: not run yet |
-| Environment scripts (`envs/*.sh`) | written, **not run** | The package versions in them are the ones of the smoke-test environment; the scripts themselves (conda) were not executed |
+| nnU-Net (official recipe) | smoke-tested except prediction on a GPU | 6-case run: dataset build, preprocessing with the official plans, training with the official trainer (2 short epochs, checkpoint written), prediction on CPU and evaluation ([`docs/SMOKE_TEST.md`](docs/SMOKE_TEST.md)) |
+| UNet++ | scripts written, **training loop not yet seen to finish** | Dataset build, planning, preprocessing pass; the training wrapper builds the trainer, loads data and starts the first forward pass. A full loop, predict and eval: not run yet. **Needs one decision** (section 7.2) |
+| MedNeXt | scripts written, **training loop not yet seen to finish** | Dataset build, planning, preprocessing pass; the training wrapper builds the trainer, loads data and runs a forward pass. A full loop, predict and eval: not run yet |
+| Environment scripts (`envs/*.sh`) | run on a fresh conda install | All four build and are found by `pb.py check`; about 21 GB in total |
 | LHU-Net, SuPreM, Models Genesis, Universal Model, UniSeg, TransUNet | plan written, not scripted | Code audit only ([`docs/REMAINING_MODELS.md`](docs/REMAINING_MODELS.md)) |
 | MedFormer, R-Super | official weights exist | To be evaluated with `eval/pants_eval.py`; retraining plan in `docs/REMAINING_MODELS.md` |
 
@@ -139,8 +139,8 @@ bash pants_benchmark/envs/mednext.sh    # MedNeXt (nnU-Net v1 fork)
 
 PyTorch is pinned to 2.5.1 with CUDA 12.1 wheels; set `PB_TORCH_INDEX` for another CUDA build. Do not use a newer
 PyTorch for UNet++ and MedNeXt: their checkpoints are loaded with `torch.load` defaults that changed in 2.6. UNet++ and
-MedNeXt cannot share an environment (different `batchgenerators` versions). These scripts have not been executed yet
-(section 2); if one fails, report the error and the output of `conda list` rather than changing versions.
+MedNeXt cannot share an environment (different `batchgenerators` versions). The four environments take about 21 GB. If a script fails, report the error and the output of `conda list` rather than
+changing versions.
 
 Check:
 
@@ -244,6 +244,8 @@ Two things the drivers do on purpose:
 - **UNet++ and MedNeXt read the compressed preprocessed files** instead of unpacking them to `.npy` (1.8 TB per
   model). Data loading costs more CPU per batch, so the training job asks for 16 CPUs. `PB_V1_UNPACK=1` restores
   nnU-Net v1's default if the disk allows.
+- **GPU memory.** nnU-Net (ResEnc M) fits a 16 GB GPU. UNet++ and MedNeXt with 29 softmax classes need much more
+  (not measured; request 40 GB or larger GPUs for them through `slurm.gpu_gres` or `extra_directives`).
 - **Options are environment variables** (`PB_*`, listed at the top of `run/10_train_eval.sh`). They are written into
   each job script at submission, so a job does not depend on the shell that submitted it.
 
@@ -295,6 +297,7 @@ To run the repository's trainer unchanged instead: `PB_UNETPP_TRAINER=nnUNetPlus
 | Plans | the paper's planner `ExperimentPlanner3D_v21_customTargetSpacing_1x1x1`: 1 mm, patch 128³, batch 2 |
 | Trainer | `nnUNetTrainerV2_MedNeXt_L_kernel3`: AdamW 1e-3, poly; 1000 x 250; deep supervision; mixed precision |
 | Cost | Reported elsewhere: about 68 h on one A100 40 GB for L kernel 3; kernel 5 adds about 233 h |
+| GPU memory | Reported 17 GB for L kernel 3 on datasets with few classes. With 29 output classes the loss alone holds several tensors of 2 x 29 x 128³ values, so plan for a 40 GB GPU or larger; not measured yet |
 
 ```bash
 PB_AFTER=<unetpp preprocess job id> bash pants_benchmark/run/10_train_eval.sh mednext
@@ -321,8 +324,8 @@ an adapter that should not be improvised; the plan, the original hyper-parameter
 1. Setup (section 4). Report `pb.py check`.
 2. `bash pants_benchmark/run/00_data.sh 16`. Report the inspection and the two summaries.
    **Stop if a gate fails or the test set is incomplete.**
-3. `bash pants_benchmark/run/05_smoke.sh`. The GPU stages (train, predict, eval) have not been run anywhere yet
-   (`docs/SMOKE_TEST.md`); this is where a script error would show, within minutes. Pass: every job `COMPLETED` and
+3. `bash pants_benchmark/run/05_smoke.sh`. For UNet++ and MedNeXt no complete training loop, prediction or evaluation
+   has been seen to finish yet (`docs/SMOKE_TEST.md`); this is where a script error would show, within minutes. Pass: every job `COMPLETED` and
    `<work>/results/<model>_id991/metrics.json` has `"status": "OK"`. The numbers of a smoke run are meaningless.
    If a model fails, report the last 40 lines of its log and continue with the models that passed. Then delete the
    `*991*` folders under `<work>`.

@@ -18,12 +18,12 @@ case "$1" in
     nnUNetv2_preprocess -d $ID -plans_name $PLANS -c $CFG -np $NP ;;
   train)      # = nnUNetv2_train $ID 3d_fullres all -tr $TRAINER -p $PLANS --c, minus the validation pass over the training set
     python $PB_ROOT/models/nnunet/train_no_val.py --dataset $ID --trainer $TRAINER --plans $PLANS --configuration $CFG \
-        ${PB_SMOKE_EPOCHS:+--smoke_epochs $PB_SMOKE_EPOCHS} ${PB_SMOKE_ITERS:+--smoke_iters $PB_SMOKE_ITERS} ;;
+        ${PB_SMOKE_EPOCHS:+--smoke_epochs $PB_SMOKE_EPOCHS} ${PB_SMOKE_ITERS:+--smoke_iters $PB_SMOKE_ITERS} ${PB_SMOKE_BATCH:+--smoke_batch $PB_SMOKE_BATCH} ;;
   predict)    # default inference of the trainer: sliding window 0.5 overlap, mirroring TTA on axes (0, 1)
     OUT=$nnUNet_results/$DS/${TRAINER}__${PLANS}__${CFG}
     [ -f $OUT/fold_all/checkpoint_final.pth ] || { echo "no checkpoint_final.pth in $OUT/fold_all: training not finished"; exit 1; }
     nnUNetv2_predict -d $ID -i $nnUNet_raw/$DS/imagesTs -o $PRED -f all -tr $TRAINER -p $PLANS -c $CFG -chk checkpoint_final.pth \
-        --disable_progress_bar --continue_prediction -npp 3 -nps 3 -num_parts ${PB_PARTS:-1} -part_id ${SLURM_ARRAY_TASK_ID:-0} ;;
+        --disable_progress_bar --continue_prediction -npp 3 -nps 3 -device ${PB_DEVICE:-cuda} -num_parts ${PB_PARTS:-1} -part_id ${SLURM_ARRAY_TASK_ID:-0} ;;
   eval)
     python $PB_ROOT/eval/pants_eval.py --gt_dir $nnUNet_raw/$DS/labelsTs --pred_dir $PRED --ids $nnUNet_raw/$DS/test_ids.txt \
         --out $PB_WORK/results/nnunet$TAG --name "nnU-Net (retrained)" --workers $NP ;;

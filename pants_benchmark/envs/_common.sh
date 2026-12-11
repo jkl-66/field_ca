@@ -18,7 +18,8 @@ pb_make_env() {
   source "$(conda info --base)/etc/profile.d/conda.sh"; conda activate "$prefix"
   python -m pip install -q --upgrade pip
   # torch 2.5.1 on purpose: the nnU-Net v1 forks call torch.load() without weights_only, which fails from torch 2.6 on
-  python -m pip install -q torch==2.5.1 --index-url "$PB_TORCH_INDEX"
+  # torchvision (needed by timm, a dependency of the nnU-Net fork) comes from the same index so that both match the CUDA build
+  python -m pip install -q torch==2.5.1 torchvision==0.20.1 --index-url "$PB_TORCH_INDEX"
 }
 pb_need() { [ -n "$(ls -A "$PB_THIRD/$1" 2>/dev/null)" ] || { echo "missing $PB_THIRD/$1: run bash pants_benchmark/setup/fetch_code.sh"; exit 1; }; }
 pb_done() {

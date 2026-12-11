@@ -7,7 +7,7 @@ Same calls as the package's own run_training.main() with its default flags (mixe
     separate stage (stage.sh predict).
   * resume is automatic: model_final_checkpoint.model present -> nothing to do; model_latest.model present -> continue.
   * --pretrained_weights/--resample_weights (MedNeXt UpKern) are honoured only when a training starts from scratch.
-Smoke-test switches (never for benchmark numbers): --smoke_epochs N --smoke_iters M.
+Smoke-test switches (never for benchmark numbers): --smoke_epochs N --smoke_iters M --smoke_batch B (small GPUs).
 
 usage: python train_nnunet_v1.py --pkg nnunet|nnunet_mednext --trainer CLASS --task TaskXXX_NAME --plans PLANS_ID
                                  [--network 3d_fullres] [--use_compressed_data] [--pretrained_weights F [--resample_weights]]
@@ -22,6 +22,7 @@ def main():
     ap.add_argument('--use_compressed_data', action='store_true'); ap.add_argument('--pretrained_weights', default=None)
     ap.add_argument('--resample_weights', action='store_true')
     ap.add_argument('--smoke_epochs', type=int, default=0); ap.add_argument('--smoke_iters', type=int, default=0)
+    ap.add_argument('--smoke_batch', type=int, default=0)
     a = ap.parse_args()
     cfg = importlib.import_module(a.pkg + '.run.default_configuration')
     # the UNet++ fork appends a 7th value (`domain`, unused by the trainer constructor); MedNeXt returns 6
@@ -33,6 +34,12 @@ def main():
              unpack_data=not a.use_compressed_data, deterministic=False, fp16=True)
     if a.smoke_epochs: tr.max_num_epochs = a.smoke_epochs
     if a.smoke_iters: tr.num_batches_per_epoch = a.smoke_iters; tr.num_val_batches_per_epoch = max(1, a.smoke_iters // 5)
+    if a.smoke_batch:                                     # the plans set the batch size inside initialize(): override it there
+        _pp = tr.process_plans
+
+        def process_plans(plans):
+            _pp(plans); tr.batch_size = a.smoke_batch
+        tr.process_plans = process_plans
     tr.initialize(True)
     if os.path.isfile(os.path.join(tr.output_folder, 'model_latest.model')):
         tr.load_latest_checkpoint(); print('RESUMED at epoch', tr.epoch, flush=True)

@@ -13,7 +13,7 @@ T3=nnUNetTrainerV2_MedNeXt_${SIZE}_kernel3; T5=nnUNetTrainerV2_MedNeXt_${SIZE}_k
 TRAINER=nnUNetTrainerV2_MedNeXt_${SIZE}_kernel${K}
 TAG=""; [ "$ID" = 901 ] || TAG=_id$ID
 PRED=$PB_WORK/mednext/pred_test_${SIZE}_k${K}$TAG; NP=${PB_CPUS:-8}
-COMMON="--pkg nnunet_mednext --task $TASK --plans $PLANS --network $NET $([ -n "${PB_V1_UNPACK:-}" ] || echo --use_compressed_data) ${PB_SMOKE_EPOCHS:+--smoke_epochs $PB_SMOKE_EPOCHS} ${PB_SMOKE_ITERS:+--smoke_iters $PB_SMOKE_ITERS}"
+COMMON="--pkg nnunet_mednext --task $TASK --plans $PLANS --network $NET $([ -n "${PB_V1_UNPACK:-}" ] || echo --use_compressed_data) ${PB_SMOKE_EPOCHS:+--smoke_epochs $PB_SMOKE_EPOCHS} ${PB_SMOKE_ITERS:+--smoke_iters $PB_SMOKE_ITERS} ${PB_SMOKE_BATCH:+--smoke_batch $PB_SMOKE_BATCH}"
 case "$1" in
   raw)
     python $PB_ROOT/data/build_nnunet_raw.py --format v1 --nifti $PB_NIFTI --raw $nnUNet_raw_data_base --id $ID ${PB_LIMIT:+--limit_tr $PB_LIMIT --limit_te $PB_LIMIT} ;;
