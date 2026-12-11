@@ -54,20 +54,44 @@ def expected_label(lab, names):
     return e
 
 
+def write(d, cid, img, msk):
+    np.savez_compressed(d / (cid + '.npz'), img); np.savez_compressed(d / (cid + '_gt.npz'), msk)
+
+
 def test_restore_and_labels():
-    for shape, padded in (((140, 150, 160), [0, 0, 0]), ((40, 150, 160), [88, 0, 0]), ((61, 150, 99), [68, 0, 30])):
-        hu, lab = phantom(shape, 1)
-        img, msk = nii2npz_transform(hu, lab)
-        st = C.clip_stats(img)
-        assert st['restorable'], st
-        sl, removed = C.padding_slices(img, msk)
-        assert removed == padded, (shape, removed)
-        out = C.restore_hu(img[sl], st)
-        assert out.shape == shape and out.dtype == np.int16
-        assert np.array_equal(out, np.clip(hu, -991, 500).astype(np.int16)), np.abs(out - np.clip(hu, -991, 500)).max()
-        lm = L.to_label_map(msk[(slice(None),) + sl], L.NAMES_42)
-        assert np.array_equal(lm, expected_label(lab, L.NAMES_42))
-        assert set(np.unique(lm)) == {0, 5, 14, 17, 18, 19, 20, 28}
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        for shape in ((140, 150, 160), (40, 150, 160), (61, 150, 99)):
+            hu, lab = phantom(shape, 1); img, msk = nii2npz_transform(hu, lab); write(d, 'x', img, msk)
+            n, sh, ch = C.iter_channels(d / 'x_gt.npz')
+            assert n == 42 and sh == img.shape
+            lm, count = L.to_label_map(ch, L.NAMES_42, sh)
+            assert count == [int(m.sum()) for m in msk]
+            zero, k, how = C.hu_scale(img); assert how == 'both clip bounds'
+            sl = C.padding_slices(img, lm)
+            out = C.restore_hu(img[sl], zero, k)
+            assert out.shape == shape and np.array_equal(out, np.clip(hu, -991, 500).astype(np.int16))
+            assert np.array_equal(lm[sl], expected_label(lab, L.NAMES_42)) and set(np.unique(lm)) == {0, 5, 14, 17, 18, 19, 20, 28}
+
+
+def test_one_bound_or_none():
+    """Only one clip bound hit: exact through the integer grey-value step. No bound hit: refused."""
+    rng = np.random.default_rng(0); hu = rng.normal(40, 60, (60, 130, 130)).round(); none = np.zeros((42,) + hu.shape, np.int8)
+    for low in (True, False):
+        h = hu.copy(); h[:, :6] = -1024 if low else 900
+        img = nii2npz_transform(h, none)[0][34:94]
+        zero, k, how = C.hu_scale(img); assert how.startswith('one clip bound')
+        assert np.array_equal(C.restore_hu(img, zero, k), np.clip(h, -991, 500).astype(np.int16))
+    try: C.hu_scale(nii2npz_transform(hu, none)[0][34:94]); raise AssertionError('must be refused')
+    except ValueError: pass
+
+
+def test_channel_mapping():
+    ch = L.channel_of_official(L.NAMES_42)
+    assert ch[28] == 33 and ch[5] == L.NAMES_42.index('celiac_trunk') and ch[21] is None and ch[14] == L.NAMES_42.index('liver')
+    ch26 = L.channel_of_official(L.NAMES_26)
+    assert ch26[28] == 19 and ch26[5] is None and ch26[21] is None
+    assert L.WRITE_ORDER[-1] == 28 and L.WRITE_ORDER.index(17) < L.WRITE_ORDER.index(18)
 
 
 def test_nifti_orientation():
@@ -86,73 +110,38 @@ def test_nifti_orientation():
         assert np.array_equal(np.asanyarray(n.dataobj).transpose(2, 1, 0), a)
 
 
-def test_not_restorable_is_detected():
-    rng = np.random.default_rng(0)
-    hu = rng.normal(40, 30, (130, 130, 130))                      # never reaches a clip bound
-    img, _ = nii2npz_transform(hu, np.zeros((42, 130, 130, 130), np.int8))
-    assert not C.clip_stats(img)['restorable']
-
-
-def test_channel_mapping():
-    ch = L.channel_of_official(L.NAMES_42)
-    assert ch[28] == 33 and ch[5] == L.NAMES_42.index('celiac_trunk') and ch[21] is None and ch[14] == L.NAMES_42.index('liver')
-    ch26 = L.channel_of_official(L.NAMES_26)
-    assert ch26[28] == 19 and ch26[5] is None and ch26[21] is None
-    assert L.WRITE_ORDER[-1] == 28 and L.WRITE_ORDER.index(17) < L.WRITE_ORDER.index(18)
-
-
-def test_end_to_end_scripts():
-    """inspect -> convert -> summary -> nnU-Net raw folders, through the command-line scripts."""
-    import csv, json, subprocess
+def test_prepare_and_dataset_folders():
+    """data/prepare.py and build_nnunet_raw.py on a small cache: check, conversion, summary, refusal of a wrong channel order."""
+    import csv, json, os, subprocess
     D = Path(__file__).resolve().parent.parent / 'data'
     with tempfile.TemporaryDirectory() as d:
-        d = Path(d); npz = d / 'npz'; npz.mkdir()
-        rows = {'Tr': [], 'Te': []}
+        d = Path(d); npz = d / 'npz'; npz.mkdir(); rows = {'tr': [], 'te': []}; i = L.NAMES_42.index
         for k in range(8):
-            cid = 'BDMAP_%08d' % (k + 1); split = 'Tr' if k < 5 else 'Te'
-            hu, lab = phantom((40 if k == 0 else 130, 132, 134), k)
-            hu[:] = np.where(hu > -900, hu + 0, hu)
-            if k % 2: lab[L.NAMES_42.index('pancreatic_lesion')] = 0
-            # anatomical volumes for the inspection gate (ml at 1 mm^3): enlarge organs
-            z = hu.shape[0]
-            lab[L.NAMES_42.index('liver'), :, 8:120, 8:124] = 1
-            lab[L.NAMES_42.index('spleen'), : min(z, 30), 60:110, 70:124] = 0
-            img, msk = nii2npz_transform(hu, lab)
-            np.savez_compressed(npz / (cid + '.npz'), img); np.savez_compressed(npz / (cid + '_gt.npz'), msk)
-            rows[split].append({'BDMAP ID': cid, 'number of pancreatic lesion instances': 0 if k % 2 else 1})
-        for split, name in (('Tr', 'train.csv'), ('Te', 'test.csv')):
-            with open(d / name, 'w', newline='') as f:
-                w = csv.DictWriter(f, fieldnames=list(rows[split][0])); w.writeheader(); w.writerows(rows[split])
-        r = subprocess.run([sys.executable, str(D / 'inspect_npz.py'), '--npz_dir', str(npz), '--train_csv', str(d / 'train.csv'),
-                            '--test_csv', str(d / 'test.csv'), '--out', str(d / 'rep'), '--n', '8', '--workers', '2'], capture_output=True, text=True)
-        rep = json.loads((d / 'rep' / 'NPZ_INSPECT.json').read_text())
-        assert rep['gates']['lesion_channel_matches_csv'] and rep['gates']['hu_restorable'] and rep['gates']['mask_binary'], rep['gates']
-        assert rep['lesion_channel']['index'] == 33 and rep['channel_names_source'].startswith('fallback')
-        assert not rep['gates']['organ_volumes_anatomical'] and r.returncode == 1       # phantom organs are not anatomical: gate must fail
-        for split, name in (('Tr', 'train.csv'), ('Te', 'test.csv')):
-            base = [sys.executable, str(D / 'npz_to_nifti.py'), '--csv', str(d / name), '--split', split, '--out', str(d / 'nifti')]
-            r = subprocess.run(base + ['--npz_dir', str(npz), '--report', str(d / 'rep'), '--workers', '2'], capture_output=True, text=True)
-            assert r.returncode != 0 and 'not PASS' in (r.stderr + r.stdout)                # refuses without a PASS report
-            r = subprocess.run(base + ['--npz_dir', str(npz), '--report', str(d / 'rep'), '--workers', '2', '--force'], capture_output=True, text=True)
-            assert r.returncode == 0, r.stderr
-            subprocess.run(base + ['--summary'], check=True, capture_output=True)
-        s = json.loads((d / 'nifti' / 'Tr_SUMMARY.json').read_text())
-        assert s['n_ok'] == 5 and s['n_failed'] == 0 and s['n_padding_removed'] == 1 and s['n_lesion_positive_by_mask'] == 3
-        assert s['csv_positive_but_empty_mask'] == [] and s['mask_positive_but_csv_negative'] == []
+            cid = 'BDMAP_%08d' % (k + 1); z = 40 if k == 0 else 130
+            hu, lab = phantom((z, 170, 170), k)
+            def box(n, y0, y1, x0, x1, z0=0, z1=None): lab[i(n), z0:z1, y0:y1, x0:x1] = 1
+            zz = 130 / z
+            box('liver', 70, 150, 90, 165); box('pancreas', 30, 44, 20, 20 + int(30 * zz) if z > 50 else 80)
+            box('spleen', 70, 100, 5, 5 + int(20 * zz)); box('kidney_left', 105, 135, 5, 5 + int(30 * min(zz, 2)), z // 2); box('lung_left', 105, 135, 5, 35, 0, 4)
+            if k % 2: lab[i('pancreatic_lesion')] = 0
+            write(npz, cid, *nii2npz_transform(hu, lab)); rows['tr' if k < 5 else 'te'].append({'BDMAP ID': cid, 'number of pancreatic lesion instances': '%.1f' % (k % 2 == 0)})
+        rows['tr'].append({'BDMAP ID': 'BDMAP_00000099', 'number of pancreatic lesion instances': ''})          # not in the cache
+        for s in rows:
+            with open(d / (s + '.csv'), 'w', newline='') as f: w = csv.DictWriter(f, list(rows[s][0])); w.writeheader(); w.writerows(rows[s])
+        env = dict(os.environ, PB_NPZ_DIR=str(npz), PB_TRAIN_CSV=str(d / 'tr.csv'), PB_TEST_CSV=str(d / 'te.csv'), PB_NIFTI=str(d / 'nifti'), PB_CPUS='2')
+        (npz / 'list').mkdir(); names = list(L.NAMES_42); names[i('aorta')] = 'zzz'                      # shifts every later channel by one
+        (npz / 'list' / 'label_names.yaml').write_text(''.join('- %s\n' % n for n in names))
+        r = subprocess.run([sys.executable, str(D / 'prepare.py')], env=env, capture_output=True, text=True)
+        assert r.returncode != 0 and 'CHECK FAILED' in r.stderr and not (d / 'nifti' / 'Tr').exists(), r.stdout + r.stderr
+        (npz / 'list' / 'label_names.yaml').unlink()
+        for _ in range(2):                                                                                       # the second run only skips
+            r = subprocess.run([sys.executable, str(D / 'prepare.py')], env=env, capture_output=True, text=True); assert r.returncode == 0, r.stdout + r.stderr
+        S = json.loads((d / 'nifti' / 'SUMMARY.json').read_text())
+        assert S['Tr']['converted'] == 5 and S['Tr']['with_lesion'] == 3 and S['Tr']['not_in_cache'] == ['BDMAP_00000099'] and S['Te']['converted'] == 3, S
         for fmt in ('v2', 'v1'):
-            r = subprocess.run([sys.executable, str(D / 'build_nnunet_raw.py'), '--format', fmt, '--nifti', str(d / 'nifti'), '--raw', str(d / fmt)],
-                               capture_output=True, text=True)
-            if r.returncode != 0 and ('privilege' in r.stderr or 'WinError 1314' in r.stderr):
-                print('  (symlinks not permitted on this machine: dataset-folder step skipped)'); return
+            r = subprocess.run([sys.executable, str(D / 'build_nnunet_raw.py'), '--format', fmt, '--nifti', str(d / 'nifti'), '--raw', str(d / fmt)], capture_output=True, text=True)
+            if r.returncode and 'WinError 1314' in r.stderr: print('  (symbolic links not permitted here: dataset folders not tested)'); return
             assert r.returncode == 0, r.stderr
-        r = subprocess.run([sys.executable, str(D / 'build_nnunet_raw.py'), '--format', 'v2', '--nifti', str(d / 'nifti'), '--raw', str(d / 'v2s'),
-                            '--id', '991', '--limit_tr', '4', '--limit_te', '2'], capture_output=True, text=True)
-        assert r.returncode == 0, r.stderr
-        ds = d / 'v2s' / 'Dataset991_PanTS'
-        tr4 = sorted(f.name[:-7] for f in (ds / 'labelsTr').iterdir())
-        assert len(tr4) == 4 and len(list((ds / 'imagesTs').iterdir())) == 2
-        kinds = [json.loads((d / 'nifti' / 'Tr' / c / 'receipt.json').read_text())['lesion_voxels'] > 0 for c in tr4]
-        assert sum(kinds) == 2, kinds                                             # half with a lesion, half without
         dj = json.loads((d / 'v2' / 'Dataset901_PanTS' / 'dataset.json').read_text())
         assert dj['numTraining'] == 5 and dj['labels']['pancreas'] == [17, 18, 19, 20, 21, 28] and dj['labels']['pancreatic_lesion'] == 28
         d1 = json.loads((d / 'v1' / 'nnUNet_raw_data' / 'Task901_PanTS' / 'dataset.json').read_text())

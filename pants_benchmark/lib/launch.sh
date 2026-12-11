@@ -1,0 +1,49 @@
+#!/bin/bash
+# Complete training of ONE model, started on a login node by train/<model>.sh:
+#   1. fetch the model's original code (pinned commit)      2. create its environment      3. download its pre-trained weights
+#   4. submit: data conversion (shared by all models, once) -> preprocessing -> training
+# Everything that is already done, or already queued by another model, is skipped or waited for. Running the same script
+# again is safe: it continues from the last checkpoint. Training is submitted as a chain of jobs, because clusters limit the
+# run time of one job; each link resumes the previous one and exits at once when the training is finished.
+set -euo pipefail
+M=$1
+export PB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO="$(dirname "$PB_ROOT")"; cd "$REPO"
+source "${PB_CONFIG:-$PB_ROOT/config.sh}"
+export PB_NPZ_DIR PB_TRAIN_CSV PB_TEST_CSV PB_WORK PB_NIFTI="$PB_WORK/nifti" PB_THIRD="$PB_ROOT/third_party" PB_WEIGHTS="$PB_WORK/weights"
+say() { echo "[$M] $*"; }
+# defaults, overridden by models/<M>/job.conf
+REPOS=""; PRE_NAME=pants_${M}_pre; PRE_CPUS=32; PRE_MEM=240; PRE_HOURS=48; CPUS=16; MEM=96; GPU_MEM=24; HOURS=72
+source "$PB_ROOT/models/$M/job.conf"
+
+for f in "$PB_NPZ_DIR" "$PB_TRAIN_CSV" "$PB_TEST_CSV"; do [ -e "$f" ] || { say "not found: $f (pants_benchmark/config.sh)"; exit 1; }; done
+command -v sbatch >/dev/null || { say "sbatch not found: run this on a Slurm login node"; exit 1; }
+mkdir -p "$PB_WORK"/{status,logs,envs,weights,cache}
+if [ -n "$(squeue -h -u "$USER" -n "pants_${M}_train" -o %i)" ]; then say "training is already queued or running:"; squeue -u "$USER" -n "pants_${M}_train"; exit 0; fi
+
+say "1/4 code"
+bash "$PB_ROOT/setup/fetch_code.sh" $REPOS
+source "$PB_ROOT/lib/env.sh"
+say "2/4 environments"
+pb_env data; pb_env "$M"
+say "3/4 pre-trained weights"
+if [ -f "$PB_ROOT/models/$M/weights.sh" ]; then bash "$PB_ROOT/models/$M/weights.sh"; else say "none (trained from scratch)"; fi
+
+say "4/4 jobs"
+SL="python3 $PB_ROOT/lib/slurm.py"
+# a CPU step shared by name: done -> nothing; already queued (e.g. by another model) -> wait for it; otherwise submit it
+step() {   # step NAME ENV CPUS MEM HOURS DEPENDENCY COMMAND   -> sets JOB (empty when the step is already done)
+  local name=$1 env=$2 cpus=$3 mem=$4 hours=$5 dep=$6 cmd=$7
+  JOB=""
+  [ -f "$PB_WORK/status/$name.done" ] && { say "$name: done"; return; }
+  JOB=$(squeue -h -u "$USER" -n "$name" -o %i | head -1)
+  [ -n "$JOB" ] && { say "$name: already queued as job $JOB"; return; }
+  JOB=$($SL --name "$name" --env "$PB_WORK/envs/$env" --cpus "$cpus" --mem "$mem" --hours "$hours" ${dep:+--afterok $dep} \
+        -- "$cmd; touch $PB_WORK/status/$name.done")          # not &&: a failing command has to stop the job (set -e)
+  say "$name: submitted as job $JOB"
+}
+step pants_data data 32 160 48 "" "python $PB_ROOT/data/prepare.py"; DATA=$JOB
+step "$PRE_NAME" "$M" "$PRE_CPUS" "$PRE_MEM" "$PRE_HOURS" "$DATA" "bash $PB_ROOT/models/$M/run.sh preprocess"; PRE=${JOB:-$DATA}
+$SL --name "pants_${M}_train" --env "$PB_WORK/envs/$M" --gpu-mem "$GPU_MEM" --cpus "$CPUS" --mem "$MEM" --hours "$HOURS" --chain \
+    ${PRE:+--afterok $PRE} -- "bash $PB_ROOT/models/$M/run.sh train" | sed "s/^/[$M] pants_${M}_train: submitted as job /"
+say "logs: $PB_WORK/logs/pants_${M}_*.out      queue: squeue -u $USER"

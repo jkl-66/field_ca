@@ -78,16 +78,3 @@ inputs:
   signs_dir: /path/to/data_root/calib/signs
   syn_manifest: /path/to/work_root/dataset/MANIFEST.json
   weights_dir: /path/to/data_root/weights
-# ---- pants_benchmark/ (PanTS benchmark reproduction; see pants_benchmark/README.md). Uses slurm: and roots.work_root above. ----
-# This whole section is OPTIONAL. Without it: the dataset paths come from pants_benchmark/configs/discovery.yaml (or the
-# environment variables PANTS_NPZ_DIR, PANTS_TRAIN_CSV, PANTS_TEST_CSV), outputs go to <roots.work_root>/pants_benchmark and
-# the environments are the ones created by pants_benchmark/envs/<name>.sh at <work>/envs/pb_<name>.
-# benchmark:
-#   npz_dir: /path/to/npz_cache                    # <ID>.npz + <ID>_gt.npz written by R-Super's nii2npz.py
-#   train_csv: /path/to/PanTS_train.csv            # official training ids, column "BDMAP ID"
-#   test_csv: /path/to/PanTS_test.csv              # official test ids
-#   work: /path/to/large_storage/pants_benchmark   # every output of pants_benchmark/ (plan about 2 TB for the three scripted models)
-#   gpu_time: "48:00:00"                           # wall time of one training job (training resumes from its checkpoint)
-#   segments: 4                                    # chained training jobs submitted per model
-#   envs:                                          # only for environments that are not at the default place
-#     nnunet: "source /path/to/conda.sh && conda activate /path/to/env"

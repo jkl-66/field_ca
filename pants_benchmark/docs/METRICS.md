@@ -57,7 +57,7 @@ prediction.
 Extra numbers for the same predictions: any-voxel operating point sensitivity 90.1%, specificity 74.5%; lesion-wise
 sensitivity by connected component 78.9% (127 of 161 lesions); rank AUC with volume as score 0.911.
 
-The model card and the PanTS table disagree with each other for this model. We do not know why (section 8 of the README).
+The model card and the PanTS table disagree with each other for this model. We do not know why.
 
 ## 4. Rules for the benchmark runs
 

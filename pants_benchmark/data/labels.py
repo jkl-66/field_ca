@@ -67,12 +67,14 @@ def channel_of_official(names):
     return out
 
 
-def to_label_map(mask, names):
-    """mask: (C, Z, Y, X) binary channels -> uint8 (Z, Y, X) label map with the official ids."""
+def to_label_map(channels, names, shape):
+    """Binary (Z, Y, X) channels in the order of `names` -> uint8 label map with the official ids.
+    Where channels overlap, the class that comes later in WRITE_ORDER wins. Also returns the voxel count of every channel."""
     import numpy as np
     ch = channel_of_official(names)
-    out = np.zeros(mask.shape[1:], np.uint8)
-    for i in WRITE_ORDER:
-        if ch[i] is not None:
-            out[mask[ch[i]] > 0] = i
-    return out
+    rank = {ch[i]: r + 1 for r, i in enumerate(WRITE_ORDER) if ch[i] is not None}
+    best = np.zeros(shape, np.uint8); count = []
+    for c, m in enumerate(channels):
+        m = m > 0; count.append(int(np.count_nonzero(m)))
+        if c in rank and count[-1]: np.maximum(best, m.astype(np.uint8) * np.uint8(rank[c]), out=best)
+    return np.array([0] + WRITE_ORDER, np.uint8)[best], count

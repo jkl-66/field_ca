@@ -7,16 +7,17 @@ What that pipeline did to every case (verified in the R-Super source, see ../doc
 The mean and std are not stored. They are recovered here from the two clip bounds: in a clipped volume the smallest value
 is exactly (-991 - mean) / std and the largest is exactly (500 - mean) / std, so
   HU = -991 + (v - v_min) * 1491 / (v_max - v_min)
-whenever both bounds were hit (air below -991 HU and bone above 500 HU: true for abdominal CT; checked per case by
-requiring many voxels to sit exactly on each bound - a volume that was not clipped has a unique extreme value).
+whenever both bounds were hit (air below -991 HU and bone above 500 HU; 1900 of 1901 public PanTS CTs). When only one bound
+was hit, the grey-value step gives the missing scale: the CTs are integer valued, so neighbouring values are 1 / std apart.
 """
-import csv, hashlib, os, re
+import csv, hashlib, os, re, zipfile
 from pathlib import Path
 
 import numpy as np
 
 CLIP_LO, CLIP_HI = -991.0, 500.0
 MIN_AT_BOUND = 20                    # voxels that must sit exactly on each clip bound for the inversion to be trusted
+csv.field_size_limit(10 ** 8)         # the metadata CSVs contain whole reports
 PAD_TARGET = 128                     # nii2npz pads axes shorter than this (symmetric, constant 0 = the volume mean)
 LESION_COL = re.compile(r'number of pancrea\w* lesion instances', re.I)
 ID_COLS = ('BDMAP ID', 'BDMAP_ID', 'PanTS ID', 'PanTS_ID', 'case_id', 'case')
@@ -53,37 +54,69 @@ def sha_order(ids):
     return sorted(ids, key=lambda c: hashlib.sha256(c.encode()).hexdigest())
 
 
-def clip_stats(v):
+def iter_channels(path):
+    """(number of channels, spatial shape, generator of (Z, Y, X) channels) of a (C, Z, Y, X) npz, read one channel at a time:
+    a whole-body case with 42 channels would need tens of GB when loaded at once."""
+    z = zipfile.ZipFile(str(path)); names = z.namelist(); f = z.open('arr_0.npy' if 'arr_0.npy' in names else names[0])
+    v = np.lib.format.read_magic(f)
+    shape, fortran, dtype = (np.lib.format.read_array_header_1_0 if v == (1, 0) else np.lib.format.read_array_header_2_0)(f)
+    if len(shape) != 4: raise ValueError('mask array has shape %s' % (shape,))
+
+    def gen():
+        if fortran:
+            m = load_npz(path)
+            for c in range(shape[0]): yield m[c]
+        else:
+            n = int(np.prod(shape[1:])) * dtype.itemsize
+            for _ in range(shape[0]):
+                buf = bytearray(n); view = memoryview(buf); got = 0
+                while got < n:
+                    k = f.readinto(view[got:])
+                    if not k: raise ValueError('truncated file %s' % path)
+                    got += k
+                yield np.frombuffer(buf, dtype).reshape(shape[1:])
+        f.close(); z.close()
+    return shape[0], tuple(shape[1:]), gen()
+
+
+def hu_scale(v):
+    """(value at HU 0, HU per unit, method) of a z-scored volume, or ValueError when it cannot be recovered."""
     lo, hi = float(v.min()), float(v.max())
-    n_lo, n_hi = int((v == lo).sum()), int((v == hi).sum())
-    return dict(v_min=lo, v_max=hi, n_at_min=n_lo, n_at_max=n_hi,
-                restorable=bool(hi > lo and n_lo >= MIN_AT_BOUND and n_hi >= MIN_AT_BOUND))
+    if not np.isfinite(lo + hi) or hi <= lo: raise ValueError('image is constant or not finite')
+    at_lo, at_hi = int(np.count_nonzero(v == v.min())) >= MIN_AT_BOUND, int(np.count_nonzero(v == v.max())) >= MIN_AT_BOUND
+    if at_lo and at_hi:
+        k = (CLIP_HI - CLIP_LO) / (hi - lo)
+        return lo - CLIP_LO / k, k, 'both clip bounds'
+    u = np.unique(v)
+    d = np.diff(u.astype(np.float64)); step = float(np.median(d[d > 1e-6])) if len(u) > 50 else 0.0
+    n = round((hi - lo) / step) if step else 0                       # HU range of the volume in integer steps
+    if not (at_lo or at_hi) or not 100 <= n <= CLIP_HI - CLIP_LO or abs((hi - lo) / step - n) > 0.25:
+        raise ValueError('HU cannot be recovered (no clip bound hit, or not integer valued)')
+    k = n / (hi - lo)
+    return (lo - CLIP_LO / k if at_lo else hi - CLIP_HI / k), k, 'one clip bound and the grey-value step'
 
 
-def restore_hu(v, st=None):
-    """float z-scored volume -> int16 HU in [-991, 500]. Caller must check clip_stats(v)['restorable']."""
-    st = st or clip_stats(v)
-    hu = CLIP_LO + (v.astype(np.float64) - st['v_min']) * ((CLIP_HI - CLIP_LO) / (st['v_max'] - st['v_min']))
-    return np.rint(hu).astype(np.int16)
+def restore_hu(v, zero, k):
+    """z-scored float32 volume -> int16 HU in [-991, 500], slice by slice."""
+    out = np.empty(v.shape, np.int16)
+    for i in range(v.shape[0]): out[i] = np.clip(np.rint((v[i].astype(np.float64) - zero) * k), CLIP_LO, CLIP_HI)
+    return out
 
 
-def padding_slices(img, mask=None):
-    """Slices that remove the constant-zero slabs added by nii2npz (only axes of length 128/129 can be padded; a padded
-    slab is exactly 0.0 in the image and empty in every mask channel). Returns (slices, number of removed planes per axis)."""
-    sl, removed = [], []
+def padding_slices(img, lab):
+    """Slices that remove the constant slabs added by nii2npz: only axes of length 128/129 can be padded, a padded plane is
+    exactly 0.0 in the image and empty in the label map, and both sides have the same width."""
+    sl = []
     for ax in range(3):
-        n = img.shape[ax]; a = 0; b = n
+        n = img.shape[ax]; a, b = 0, n
         if n in (PAD_TARGET, PAD_TARGET + 1):
             other = tuple(i for i in range(3) if i != ax)
-            zero = ~np.any(img != 0, axis=other)
-            if mask is not None:
-                zero &= ~np.any(mask != 0, axis=(0,) + tuple(i + 1 for i in other))
+            zero = ~np.any(img != 0, axis=other) & ~np.any(lab != 0, axis=other)
             while a < n and zero[a]: a += 1
             while b > a and zero[b - 1]: b -= 1
-            if a != n - b or a == 0 or b <= a:        # nii2npz pads both sides by the same amount; otherwise leave untouched
-                a, b = 0, n
-        sl.append(slice(a, b)); removed.append(a + (n - b))
-    return tuple(sl), removed
+            if a == 0 or a != n - b or b <= a: a, b = 0, n
+        sl.append(slice(a, b))
+    return tuple(sl)
 
 
 RAI_DIRECTION = (-1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, -1.0)
@@ -102,5 +135,5 @@ def atomic_write_image(arr_zyx, path):
     img = sitk.GetImageFromArray(arr_zyx)
     img.SetSpacing((1.0, 1.0, 1.0)); img.SetOrigin((0.0, 0.0, 0.0)); img.SetDirection(RAI_DIRECTION)
     tmp = path.with_name('.tmp_%d_%s' % (os.getpid(), path.name))
-    sitk.WriteImage(img, str(tmp), True)
+    sitk.WriteImage(img, str(tmp), True, 1)                # fast gzip level
     os.replace(tmp, path)

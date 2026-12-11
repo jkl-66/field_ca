@@ -3,13 +3,14 @@
 
   --format v2   <raw>/Dataset<ID>_<NAME>/{imagesTr,labelsTr,imagesTs,labelsTs}/ + dataset.json
                 dataset.json = the OFFICIAL PanTS nnU-Net dataset.json (assets/official_nnunet/dataset.json: 28 ids, 'pancreas'
-                as the region [17,18,19,20,21,28], regions_class_order) with numTraining set. Used by: nnunet, lhunet.
+                as the region [17,18,19,20,21,28], regions_class_order) with numTraining set. Used by: nnunet; lhunet with
+                --plain_labels (28 separate labels, softmax).
   --format v1   <raw>/nnUNet_raw_data/Task<ID>_<NAME>/{imagesTr,labelsTr,imagesTs,labelsTs}/ + dataset.json (nnU-Net v1 layout,
-                29-class softmax label map with the same ids). Used by: unetpp, mednext, uniseg, 3D-TransUNet.
-Training cases = <nifti>/Tr_ids.txt, test cases = <nifti>/Te_ids.txt (written by `npz_to_nifti.py --summary`).
+                29-class softmax label map with the same ids). Used by: unetpp, mednext, uniseg.
+Training cases = <nifti>/Tr_ids.txt, test cases = <nifti>/Te_ids.txt (written by prepare.py).
 Refuses to build when a training id is also a test id. Existing dataset folders are completed, never emptied.
 
-usage: python build_nnunet_raw.py --format v2|v1 --nifti NIFTI_ROOT --raw RAW_ROOT [--id 901] [--name PanTS] [--limit_tr K --limit_te K]
+usage: python build_nnunet_raw.py --format v2|v1 --nifti NIFTI_ROOT --raw RAW_ROOT [--id 901] [--name PanTS]
 """
 import argparse, json, os, sys
 from pathlib import Path
@@ -31,20 +32,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--format', required=True, choices=['v1', 'v2']); ap.add_argument('--nifti', required=True); ap.add_argument('--raw', required=True)
     ap.add_argument('--id', type=int, default=901); ap.add_argument('--name', default='PanTS')
-    ap.add_argument('--limit_tr', type=int, default=0); ap.add_argument('--limit_te', type=int, default=0)
+    ap.add_argument('--plain_labels', action='store_true', help='v2: 28 separate labels (softmax) instead of the official regions')
     a = ap.parse_args()
     nif = Path(a.nifti)
     tr = [x for x in (nif / 'Tr_ids.txt').read_text().split() if x]; te = [x for x in (nif / 'Te_ids.txt').read_text().split() if x]
     assert not set(tr) & set(te), 'train/test overlap: %s' % sorted(set(tr) & set(te))[:5]
-    if a.limit_tr or a.limit_te:                    # smoke only: half lesion cases, half lesion-free cases (first ids of each kind)
-        def pick(split, ids, k):
-            pos, neg = [], []
-            for c in sorted(ids):
-                (pos if json.loads((nif / split / c / 'receipt.json').read_text())['lesion_voxels'] > 0 else neg).append(c)
-                if len(pos) >= k // 2 and len(neg) >= k - k // 2: break
-            return sorted(pos[:k // 2] + neg[:k - k // 2])
-        if a.limit_tr: tr = pick('Tr', tr, a.limit_tr)
-        if a.limit_te: te = pick('Te', te, a.limit_te)
     if a.format == 'v2':
         d = Path(a.raw) / ('Dataset%03d_%s' % (a.id, a.name))
     else:
@@ -58,6 +50,8 @@ def main():
         dj = json.loads((ASSETS / 'dataset.json').read_text())
         assert {v for v in dj['labels'].values() if isinstance(v, int)} == set(L.OFFICIAL) - {17} | {0}
         dj.update(numTraining=len(tr), name=d.name, file_ending='.nii.gz')
+        if a.plain_labels:
+            dj['labels'] = {'background': 0, **{n: i for i, n in sorted(L.OFFICIAL.items())}}; dj.pop('regions_class_order')
     else:
         dj = dict(name=d.name, description='PanTS, converted from the npz cache (1 mm, HU restored)', tensorImageSize='3D',
                   reference='https://github.com/MrGiovanni/PanTS', licence='see PanTS', release='0', modality={'0': 'CT'},

@@ -1,0 +1,1 @@
+bash "$PB_ROOT/lib/download.sh" swin_unetr.base_5000ep_f48_lr2e-4_pretrained.pt 256349766 https://github.com/Project-MONAI/MONAI-extra-test-data/releases/download/0.8.1/swin_unetr.base_5000ep_f48_lr2e-4_pretrained.pt

@@ -49,12 +49,14 @@ Label-name lists shipped by R-Super: 42 names (`label_names_mask_dataset.yaml`, 
 ## 3. Recovering HU
 
 In a clipped volume the smallest value is exactly `(-991 - mean) / std` and the largest is exactly `(500 - mean) / std`.
-So `HU = -991 + (v - v_min) * 1491 / (v_max - v_min)`, provided both bounds were hit. `data/common.py` checks this per
-case by requiring at least 20 voxels exactly on each bound (a volume that was not clipped has a unique extreme value).
-Cases that fail are not converted and are listed.
+So `HU = -991 + (v - v_min) * 1491 / (v_max - v_min)`, provided both bounds were hit, which is checked per case. In 1,901
+public PanTS CTs this holds for 1,900. For the remaining kind (one bound hit) the missing scale follows from the grey-value
+step: the CTs are integer valued, so neighbouring values are `1 / std` apart. A volume that hits neither bound is refused.
 
 Padding: an axis of length 128 or 129 may carry zero slabs. `padding_slices` removes slabs that are exactly 0.0 in the
-image and empty in every mask channel, symmetric on both sides.
+image and empty in the label map, with the same width on both sides.
+
+Mask files are read one channel at a time. A whole-body case with 42 channels would otherwise need tens of GB.
 
 ## 3b. Orientation of the written NIfTI
 
@@ -69,31 +71,23 @@ it with spacing 1 mm, origin 0 and SimpleITK direction diag(-1, -1, -1) (nibabel
   a left-right flip.
 
 An identity direction (which an earlier conversion on the cluster wrote) declares the same array as left/posterior/
-superior, a mirrored patient. `inspect_npz.py` checks the assumption on real anatomy: liver at higher x than the
-spleen, lungs at lower z than the kidneys (gate `orientation_is_RAI`).
+superior, a mirrored patient. `prepare.py` checks the assumption on real anatomy before converting: liver at higher x than the spleen, lungs at lower z
+than the kidneys.
 
 ## 4. Verification
 
-On a development cluster, 12 official PanTS cases (6 training, 6 test; 6 with a lesion) were taken from the public
-NIfTI files, split into per-structure masks, and passed through the two R-Super scripts with the 42-name list. Then
-`inspect_npz.py` and `npz_to_nifti.py` were run on the result and compared with the 1 mm intermediate NIfTI that
-`nii2npz.py` had read:
-
-| Check | Result |
-|---|---|
-| Restored HU against `clip(intermediate, -991, 500)` | identical in all 12 cases (maximum absolute difference 0 HU) |
-| Label map against the expected official-id map | identical in all 12 cases |
-| Lesion channel | index 33, agreement with the CSV 12 of 12 |
-| Inspection gates | all pass (liver at higher x than the spleen in 11 of 11 cases that contain both) |
-
-The comparison above was made on the arrays. The header orientation was fixed after that run and is covered by a
-unit test, not by a second run on real cases.
-
-Synthetic unit tests (`tests/test_data.py`) cover the NIfTI orientation, padded volumes (one and two padded axes), a volume that never reaches
-a clip bound, the channel mapping for the 42-name and 26-name lists, and the command-line chain including the refusal
-to convert without a passing inspection.
-
-Not verified: the cache on the target cluster itself. That is what `inspect_npz.py` is for.
+- **Origin of the cache.** The public AbdomenAtlas 3.0 image `BDMAP_00000001`, put through R-Super's two scripts, gives the value
+  range -0.857369 to 2.328419, exactly the range read from the bodymaps file of the same id. (`BDMAP_00000002` differs slightly,
+  -1.46 to 1.75 against -1.58 to 1.73; the public copy is probably cropped differently.)
+- **Ids.** `BDMAP` ids are AbdomenAtlas ids, not PanTS numbers: `BDMAP_00000001` and `PanTS_00000001` are different patients. The split
+  must therefore come from the two CSV files in `/groups/bodymaps/Data`, never from a number range.
+- **Lesion channel.** In 232 public AbdomenAtlas 3.0 cases the `pancreatic_lesion` mask is non-empty exactly for the cases with a
+  lesion count in the metadata (40 positive, 192 negative, no exception).
+- **Conversion.** 12 PanTS cases were put through R-Super's scripts and converted back: HU and label maps are identical to the
+  intermediate 1 mm images in every voxel.
+- **1.5 mm cache** of SuPreM, Models Genesis and the Universal Model: equal to MONAI's `Orientationd` + `Spacingd` up to rounding to
+  integer HU (at most 0.5 HU), labels identical.
+- `tests/test_data.py` covers padding, one-sided clipping, channel mapping, orientation, and that a wrong channel order is refused.
 
 ## 5. Label map
 
@@ -113,11 +107,8 @@ all organs by id, then `pancreas` (17), `pancreas_body` (18), `pancreas_head` (1
 - **Sharing between frameworks.** The z-scored npz is the native input of MedFormer and R-Super only. Every other
   framework normalises from HU with its own statistics, so they all start from the converted NIfTI.
 
-## 7. Open points about the cache on the cluster
+## 7. Open points
 
-1. Ids are `BDMAP_########` while the public data use `PanTS_########`. The split CSVs are in `BDMAP` ids. A public
-   release needs the mapping between the two.
-2. An earlier conversion run found 674 ids of the CSVs without npz files (672 training, 2 test). `inspect_npz.py`
-   writes the exact lists (`missing_train.txt`, `missing_test.txt`).
-3. Whether `<npz_dir>/list/label_names.yaml` exists there. If not, the 42-name fallback is used and the inspection
-   gates decide whether it is right.
+1. An earlier run on the cluster found 674 ids of the CSVs without npz files (672 training, 2 test). Missing cases are skipped and
+   listed in `nifti/SUMMARY.json`. A benchmark result on 899 instead of 901 test cases has to say so.
+2. The table that links `BDMAP` ids to `PanTS` ids is needed for a public release.

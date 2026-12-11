@@ -1,42 +1,56 @@
 [submodule "pants_benchmark/third_party/nnUNet-PanTS-regions"]
 	path = pants_benchmark/third_party/nnUNet-PanTS-regions
 	url = https://github.com/edomerli/nnUNet-PanTS-regions.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/nnUNet_v2.6.2"]
 	path = pants_benchmark/third_party/nnUNet_v2.6.2
 	url = https://github.com/MIC-DKFZ/nnUNet.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/UNetPlusPlus"]
 	path = pants_benchmark/third_party/UNetPlusPlus
 	url = https://github.com/MrGiovanni/UNetPlusPlus.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/MedNeXt"]
 	path = pants_benchmark/third_party/MedNeXt
 	url = https://github.com/MIC-DKFZ/MedNeXt.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/LHUNet"]
 	path = pants_benchmark/third_party/LHUNet
 	url = https://github.com/xmindflow/LHUNet.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/UniSeg"]
 	path = pants_benchmark/third_party/UniSeg
 	url = https://github.com/yeerwen/UniSeg.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/SuPreM"]
 	path = pants_benchmark/third_party/SuPreM
 	url = https://github.com/MrGiovanni/SuPreM.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/ModelsGenesis"]
 	path = pants_benchmark/third_party/ModelsGenesis
 	url = https://github.com/MrGiovanni/ModelsGenesis.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/CLIP-Driven-Universal-Model"]
 	path = pants_benchmark/third_party/CLIP-Driven-Universal-Model
 	url = https://github.com/ljwztc/CLIP-Driven-Universal-Model.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/TransUNet"]
 	path = pants_benchmark/third_party/TransUNet
 	url = https://github.com/Beckschen/TransUNet.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/3D-TransUNet"]
 	path = pants_benchmark/third_party/3D-TransUNet
 	url = https://github.com/Beckschen/3D-TransUNet.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/R-Super"]
 	path = pants_benchmark/third_party/R-Super
 	url = https://github.com/MrGiovanni/R-Super.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/CBIM-Medical-Image-Segmentation"]
 	path = pants_benchmark/third_party/CBIM-Medical-Image-Segmentation
 	url = https://github.com/yhygao/CBIM-Medical-Image-Segmentation.git
+	ignore = untracked
 [submodule "pants_benchmark/third_party/PanTS"]
 	path = pants_benchmark/third_party/PanTS
 	url = https://github.com/MrGiovanni/PanTS.git
+	ignore = untracked
