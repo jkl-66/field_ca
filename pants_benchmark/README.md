@@ -16,13 +16,14 @@ bash pants_benchmark/train/transunet3d.sh   # 3D TransUNet
 ```
 
 Each script is the complete training of that model: it fetches the original code at a pinned commit, builds the model's
-environment, downloads its pre-trained weights, and submits the data conversion, the preprocessing and the training. The
+environment, downloads its pre-trained weights, and submits the data preparation, the preprocessing and the training. The
 scripts are independent and can be started in any order or all at once (one after the other in the same shell). What is
-shared, the data conversion, is done once by whichever script comes first; the others wait for it.
+shared, the data preparation, is done once by whichever script comes first; the others wait for it.
 
-- **Data**: `/groups/bodymaps/Data/AbdomenAtlas3.0MedformerNpz` with `PanTS_train.csv` and `PanTS_test.csv` in
-  `/groups/bodymaps/Data`. Only cases of the training CSV are used for training. All paths are in [`config.sh`](config.sh).
-- **Output**: `/groups/bodymaps/hjin37/pants_benchmark`.
+- **Data**: `/groups/bodymaps/hjin37/data/PanTSMini`, extracted or still as `.tar.gz`. It contains images only; the labels are downloaded from the
+  PanTS authors' page when they are not there (15.6 GB). Training uses the official training cases 1 to 9000, testing 9001 to 9901. All paths are in
+  [`config.sh`](config.sh).
+- **Output**: `/groups/bodymaps/hjin37/pants_benchmark_PanTSMini`.
 - **Slurm**: partition, GPU type, account, QOS and time limit are found automatically (`configs/site.yaml` is used when it
   exists). Nothing runs on the login node except downloads and installation (10 to 20 minutes for the first model).
 - **Running a script again is safe.** Finished steps are skipped and training continues from its last checkpoint. Training
@@ -31,7 +32,7 @@ shared, the data conversion, is done once by whichever script comes first; the o
 
 ```bash
 squeue -u $USER                                                              # jobs: pants_data, pants_<model>_pre, pants_<model>_train
-tail -f /groups/bodymaps/hjin37/pants_benchmark/logs/pants_nnunet_train_*.out
+tail -f /groups/bodymaps/hjin37/pants_benchmark_PanTSMini/logs/pants_nnunet_train_*.out
 ```
 
 If a job fails, send the last 40 lines of its log; after a fix, run the same script again.
@@ -79,15 +80,15 @@ and `lhunet`, 40 GB for `suprem`, `genesis`, `universal` and `transunet3d`, 24 G
 
 ## Preprocessing
 
-1. `data/prepare.py` (once, shared): R-Super npz to NIfTI with 1 mm spacing ([`docs/DATA.md`](docs/DATA.md)). HU are recovered from the
-   z-scored images, the 42 mask channels become one label map, the orientation is written into the header. Before converting it checks the
-   lesion channel against the lesion counts of the CSV, organ volumes and orientation. `nifti/SUMMARY.json` lists converted and missing cases.
+1. `data/prepare.py` (once, shared): one clean copy of PanTSMini ([`docs/DATA.md`](docs/DATA.md)). Voxels and spacing are kept; all cases get the same
+   orientation (the public files have five), and image and label the same header (they contradict each other in about 1 % of the cases). A
+   sample is checked first; the log says `CHECK PASSED` or `CHECK FAILED`. `nifti/SUMMARY.json` lists converted and missing cases.
 2. `models/<model>/preprocess.sh`: the three labels, then the model's own preprocessing. nnU-Net based models use nnU-Net's planning and
    preprocessing (`data/build_nnunet_raw.py`, `data/nnunet_v1_preprocess.py`); `suprem`, `genesis` and `universal` get 1.5 mm cases in
    exactly the folder layout their loaders read (`data/monai_cases.py`).
 
-Disk space, estimated: NIfTI 0.5 TB (shared); `nnunet`, `lhunet` 0.55 TB each; `unetpp`, `mednext`, `uniseg`, `transunet3d` 0.7 TB each
-(plus 0.6 TB while preprocessing); `suprem` with `genesis`, and `universal`, 0.1 to 0.2 TB each.
+Disk space, roughly: prepared cases 0.35 TB (shared), the same again if the archives have to be unpacked; `nnunet`, `mednext`, `lhunet`, `unetpp`,
+`uniseg`, `transunet3d` 0.4 to 0.6 TB each, more while preprocessing; `suprem` with `genesis`, and `universal`, 0.1 to 0.2 TB each.
 
 ## Evaluation
 
@@ -99,7 +100,7 @@ Predictions of the three-label models have the lesion as label 2: `--pred_label 
 ## Folder
 
 ```
-config.sh       the bodymaps paths              data/          npz cache -> NIfTI, dataset folders of the models
+config.sh       the bodymaps paths              data/          PanTSMini -> clean copy, dataset folders of the models
 train/          one script per model            models/<m>/    preprocess.sh, train.sh, env.sh, weights.sh, job.conf
 lib/            launcher, Slurm, environments   third_party/   original repositories (git submodules, not edited)
 eval/           evaluation script               docs/          data format, hyper-parameters, metric definitions

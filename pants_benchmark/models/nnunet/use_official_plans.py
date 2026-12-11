@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Put the OFFICIAL PanTS nnU-Net plans and fingerprint into nnUNet_preprocessed/<dataset> (instead of re-planning).
 
-The official run was `nnUNetv2_plan_and_preprocess -d 3 -pl nnUNetPlannerResEncMIso1x1x1 -c 3d_fullres` on the native-spacing
-images. Our images come from the 1 mm npz cache, so re-planning would change the patch size, the network topology and the
-intensity statistics. Copying the released plans keeps all of them identical to the official model:
+The official run was `nnUNetv2_plan_and_preprocess -d 3 -pl nnUNetPlannerResEncMIso1x1x1 -c 3d_fullres` on the same public images.
+Using the released plans keeps patch size, network and intensity statistics identical to the official model, whatever few cases
+may be missing here:
   spacing [1, 1, 1], patch [112, 128, 160], batch 2, ResidualEncoderUNet (6 stages), CTNormalization with the official
   foreground statistics (clip [-1000, 456], mean -260.73, std 439.69).
 Only `dataset_name` is changed. dataset.json is copied from the raw dataset folder (it is the official one with numTraining set).

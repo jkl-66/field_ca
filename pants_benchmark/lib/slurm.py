@@ -168,7 +168,7 @@ def main():
     a = ap.parse_args(sys.argv[1:i]); cmd = ' '.join(sys.argv[i + 1:])
     W = Path(os.environ['PB_WORK']); (W / 'logs').mkdir(parents=True, exist_ok=True); (W / 'status').mkdir(exist_ok=True)
     L, h, cpus = choose(a, partitions())
-    keep = ['PB_ROOT', 'PB_WORK', 'PB_NPZ_DIR', 'PB_TRAIN_CSV', 'PB_TEST_CSV', 'PB_NIFTI', 'PB_THIRD', 'PB_WEIGHTS']
+    keep = ['PB_ROOT', 'PB_WORK', 'PB_DATA_DIR', 'PB_TRAIN_CSV', 'PB_TEST_CSV', 'PB_NIFTI', 'PB_THIRD', 'PB_WEIGHTS']
     body = ['#!/bin/bash', '#SBATCH --job-name=' + a.name, '#SBATCH --output=%s' % (W / 'logs' / (a.name + '_%j.out'))]
     body += ['#SBATCH ' + x for x in L] + ['set -eo pipefail', 'unset PYTHONPATH PYTHONHOME LD_LIBRARY_PATH']
     body += ['export %s=%s' % (k, shlex.quote(os.environ[k])) for k in keep]

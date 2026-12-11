@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build nnU-Net raw dataset folders from the converted NIfTI tree. Images are linked, not copied.
+"""Build nnU-Net raw dataset folders from the prepared cases (data/prepare.py). Images are linked, not copied.
 
   --format v2   <raw>/Dataset901_PanTS/                  (nnunet, lhunet)
   --format v1   <raw>/nnUNet_raw_data/Task901_PanTS/     (unetpp, mednext, uniseg, transunet3d)
@@ -64,7 +64,7 @@ def main():
         dj.update(numTraining=len(tr), name=d.name, file_ending='.nii.gz')
         if few: dj['labels'] = {'background': 0, 'pancreas': 1, 'pancreatic_lesion': 2}; dj.pop('regions_class_order')
     else:
-        dj = dict(name=d.name, description='PanTS, converted from the npz cache (1 mm, HU restored)', tensorImageSize='3D',
+        dj = dict(name=d.name, description='PanTS (PanTSMini)', tensorImageSize='3D',
                   reference='https://github.com/MrGiovanni/PanTS', licence='see PanTS', release='0', modality={'0': 'CT'},
                   labels={'0': 'background', '1': 'pancreas', '2': 'pancreatic_lesion'},
                   numTraining=len(tr), numTest=len(te),

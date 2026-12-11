@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Training cases for the MONAI based repositories (suprem, genesis, universal): orientation RAS, spacing 1.5 mm (image linear, label
-nearest), the grid on which the SuPreM and Swin UNETR weights were pre-trained. Two folder layouts, exactly as the original loaders read them:
+nearest, done with MONAI), the grid on which the SuPreM and Swin UNETR weights were pre-trained. Two folder layouts, exactly as the original loaders read them:
 
   <out>/suprem/<ID>/ct.nii.gz, segmentations/{pancreas,pdac,cyst,pnet}.nii.gz         and <out>/suprem_PanTS.txt
         SuPreM target_applications/pancreas_tumor_detection. `pdac` holds the PanTS lesion (label 2). PanTS does not tell tumour types
@@ -24,24 +24,20 @@ NIF = Path(os.environ['PB_NIFTI']) / 'Tr'; OUT = Path(os.environ['PB_WORK']) / '
 AFFINE = np.diag([1.5, 1.5, 1.5, 1.0]); TASK = '10_Decathlon/Task07_Pancreas'
 
 
-def half_steps(n):
-    """Output voxel k of an axis with n voxels lies at input position 1.5 k: between two voxels for odd k."""
-    p = 1.5 * np.arange(int((n - 1) / 1.5) + 1); return np.floor(p).astype(int), np.ceil(p).astype(int)
-
-
 def save(a, f):
     f.parent.mkdir(parents=True, exist_ok=True); tmp = f.parent / ('tmp_%d_%s' % (os.getpid(), f.name))
     nib.save(nib.Nifti1Image(a, AFFINE), str(tmp)); os.replace(str(tmp), str(f))
 
 
 def load(cid):
-    import SimpleITK as sitk
-    rd = lambda f: sitk.GetArrayFromImage(sitk.ReadImage(str(NIF / cid / f))).transpose(2, 1, 0)[:, :, ::-1]     # (z,y,x) R A I -> (x,y,z) R A S
-    img, seg = rd('ct.nii.gz').astype(np.float32), pancreas_lesion(rd('label.nii.gz'))
-    for ax in range(3):
-        lo, hi = half_steps(img.shape[ax])
-        img = (np.take(img, lo, ax) + np.take(img, hi, ax)) * 0.5; seg = np.take(seg, lo, ax)
-    return np.rint(img).astype(np.int16), np.ascontiguousarray(seg)
+    """Orientation RAS and spacing 1.5 mm with the transforms of the original pipelines (MONAI Orientationd, Spacingd)."""
+    import torch
+    from monai.transforms import AddChanneld, Compose, LoadImaged, Orientationd, Spacingd
+    torch.set_num_threads(1); k = ['image', 'label']
+    d = Compose([LoadImaged(k, reader='NibabelReader'), AddChanneld(k), Orientationd(k, axcodes='RAS'),
+                 Spacingd(k, pixdim=(1.5, 1.5, 1.5), mode=('bilinear', 'nearest'))])({'image': str(NIF / cid / 'ct.nii.gz'), 'label': str(NIF / cid / 'label.nii.gz')})
+    img, seg = np.asarray(d['image'])[0], np.asarray(d['label'])[0]
+    return np.rint(img).astype(np.int16), pancreas_lesion(np.rint(seg).astype(np.uint8))
 
 
 def suprem(cid):
@@ -71,7 +67,7 @@ def one(task):
 
 if __name__ == '__main__':
     kind = sys.argv[1]; ids = (NIF.parent / 'Tr_ids.txt').read_text().split(); bad = []
-    with ProcessPoolExecutor(int(os.environ.get('PB_CPUS', 8))) as ex:
+    with ProcessPoolExecutor(min(24, int(os.environ.get('PB_CPUS', 8)))) as ex:
         for i, r in enumerate(ex.map(one, [(kind, c) for c in ids]), 1):
             if r: bad.append(r); print('FAILED', r, flush=True)
             if i % 200 == 0: print('%d / %d' % (i, len(ids)), flush=True)

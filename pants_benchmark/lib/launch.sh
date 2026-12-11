@@ -1,7 +1,7 @@
 #!/bin/bash
 # Complete training of ONE model, started on a login node by train/<model>.sh:
-#   1. fetch the model's original code (pinned commit)      2. create its environment      3. download its pre-trained weights
-#   4. submit: data conversion (shared by all models, once) -> preprocessing -> training
+#   1. fetch the model's original code (pinned commit)      2. create its environment      3. download the labels (once) and its pre-trained weights
+#   4. submit: data preparation (shared by all models, once) -> preprocessing -> training
 # Everything that is already done, or already queued by another model, is skipped or waited for. Running the same script
 # again is safe: it continues from the last checkpoint. Training is submitted as a chain of jobs, because clusters limit the
 # run time of one job; each link resumes the previous one and exits at once when the training is finished.
@@ -10,13 +10,13 @@ M=$1
 export PB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="$(dirname "$PB_ROOT")"; cd "$REPO"
 source "${PB_CONFIG:-$PB_ROOT/config.sh}"
-export PB_NPZ_DIR PB_TRAIN_CSV PB_TEST_CSV PB_WORK PB_NIFTI="$PB_WORK/nifti" PB_THIRD="$PB_ROOT/third_party" PB_WEIGHTS="$PB_WORK/weights"
+export PB_DATA_DIR PB_TRAIN_CSV PB_TEST_CSV PB_WORK PB_NIFTI="$PB_WORK/nifti" PB_THIRD="$PB_ROOT/third_party" PB_WEIGHTS="$PB_WORK/weights"
 say() { echo "[$M] $*"; }
 # defaults, overridden by models/<M>/job.conf
 REPOS=""; PRE_NAME=pants_${M}_pre; PRE_CPUS=32; PRE_MEM=240; PRE_HOURS=48; CPUS=16; MEM=96; GPU_MEM=24; HOURS=72
 source "$PB_ROOT/models/$M/job.conf"
 
-for f in "$PB_NPZ_DIR" "$PB_TRAIN_CSV" "$PB_TEST_CSV"; do [ -e "$f" ] || { say "not found: $f (pants_benchmark/config.sh)"; exit 1; }; done
+[ -d "$PB_DATA_DIR" ] || { say "not found: $PB_DATA_DIR (pants_benchmark/config.sh)"; exit 1; }
 command -v sbatch >/dev/null || { say "sbatch not found: run this on a Slurm login node"; exit 1; }
 mkdir -p "$PB_WORK"/{status,logs,envs,weights,cache}
 if [ -n "$(squeue -h -u "$USER" -n "pants_${M}_train" -o %i)" ]; then say "training is already queued or running:"; squeue -u "$USER" -n "pants_${M}_train"; exit 0; fi
@@ -26,7 +26,8 @@ bash "$PB_ROOT/setup/fetch_code.sh" $REPOS
 source "$PB_ROOT/lib/env.sh"
 say "2/4 environments"
 pb_env data; pb_env "$M"
-say "3/4 pre-trained weights"
+say "3/4 labels and pre-trained weights"
+[ -f "$PB_WORK/status/pants_data.done" ] || bash "$PB_ROOT/data/get_labels.sh"
 if [ -f "$PB_ROOT/models/$M/weights.sh" ]; then bash "$PB_ROOT/models/$M/weights.sh"; else say "none (trained from scratch)"; fi
 
 say "4/4 jobs"
