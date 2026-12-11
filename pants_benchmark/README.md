@@ -52,6 +52,20 @@ Every model keeps its original settings ([`docs/HYPERPARAMS.md`](docs/HYPERPARAM
 | `universal` | Swin UNETR + CLIP text encoding | self-supervised Swin UNETR | AdamW 1e-4 | 2000 x 262 | `universal/results/best.pth`, `final.pth` |
 | `transunet` | R50-ViT-B_16, 2D | ImageNet-21k | SGD 0.01 | 14,000 iterations | `transunet/results/final.pth` |
 
+Run time and GPU memory, measured with these scripts on one A800 (80 GB) with 8 CPUs and six training cases. Only the first epochs
+were run (SuPreM and Models Genesis: to the end), so this shows that the trainings run, not how accurate the models become.
+
+| Model | Time | Full training, estimated | GPU requested |
+|---|---|---|---|
+| nnU-Net | 150 s per epoch | 42 h | 16 GB or more |
+| UNet++ | 310 s per epoch | 86 h | 24 GB or more |
+| MedNeXt | 245 s per epoch | 68 h | 24 GB or more |
+| LHU-Net | 50 s per epoch | 14 h | 16 GB or more |
+| UniSeg | 330 s per epoch | 9 h | 24 GB or more |
+| SuPreM, Models Genesis | depends on the number of cases | several days at most | 24 GB, 40 GB or more |
+| Universal Model | 180 to 310 s per epoch | 100 to 170 h | 40 GB or more |
+| TransUNet | 0.3 s per iteration | 1.2 h | 16 GB or more |
+
 MedFormer and R-Super already have official PanTS weights (Hugging Face `AbdomenAtlas/MedFormerPanTS`,
 `AbdomenAtlas/R-SuperPanTSMerlin`).
 

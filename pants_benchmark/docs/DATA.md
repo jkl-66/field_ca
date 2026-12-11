@@ -87,7 +87,8 @@ than the kidneys.
   intermediate 1 mm images in every voxel.
 - **1.5 mm cache** of SuPreM, Models Genesis and the Universal Model: equal to MONAI's `Orientationd` + `Spacingd` up to rounding to
   integer HU (at most 0.5 HU), labels identical.
-- `tests/test_data.py` covers padding, one-sided clipping, channel mapping, orientation, and that a wrong channel order is refused.
+- Synthetic volumes put through a copy of `nii2npz.py` covered padding, one-sided clipping, channel mapping, orientation, and that a
+  wrong channel order is refused.
 
 ## 5. Label map
 
