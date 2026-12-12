@@ -15,6 +15,9 @@ say() { echo "[$M] $*"; }
 # defaults, overridden by models/<M>/job.conf
 REPOS=""; PRE_NAME=pants_${M}_pre; PRE_CPUS=32; PRE_MEM=240; PRE_HOURS=48; CPUS=16; MEM=96; GPU_MEM=24; HOURS=72
 source "$PB_ROOT/models/$M/job.conf"
+DATA_CPUS=${PB_DATA_CPUS:-32}
+DATA_MEM=${PB_DATA_MEM:-160}
+DATA_HOURS=${PB_DATA_HOURS:-48}
 
 [ -d "$PB_DATA_DIR" ] || { say "not found: $PB_DATA_DIR (pants_benchmark/config.sh)"; exit 1; }
 command -v sbatch >/dev/null || { say "sbatch not found: run this on a Slurm login node"; exit 1; }
@@ -43,7 +46,7 @@ step() {   # step NAME ENV CPUS MEM HOURS DEPENDENCY COMMAND   -> sets JOB (empt
         -- "$cmd; touch $PB_WORK/status/$name.done")          # not &&: a failing command has to stop the job (set -e)
   say "$name: submitted as job $JOB"
 }
-step pants_data data 32 160 48 "" "python $PB_ROOT/data/prepare.py"; DATA=$JOB
+step pants_data data "$DATA_CPUS" "$DATA_MEM" "$DATA_HOURS" "" "python $PB_ROOT/data/prepare.py"; DATA=$JOB
 step "$PRE_NAME" "$M" "$PRE_CPUS" "$PRE_MEM" "$PRE_HOURS" "$DATA" "bash $PB_ROOT/models/$M/preprocess.sh"; PRE=${JOB:-$DATA}
 T=$PB_WORK/status/pants_${M}_train
 if [ -f "$T.done" ]; then say "pants_${M}_train: finished already"; exit 0; fi
