@@ -48,7 +48,7 @@ is changed. `models/<model>/train.sh` contains the command, `models/<model>/prep
 | Script | Original training command | Start | Optimiser | Length | Trained model (below the output folder) |
 |---|---|---|---|---|---|
 | `nnunet` | `nnUNetv2_train`, official PanTS trainer and plans | scratch | SGD 0.01 | 1000 x 250 | `nnunet/results/.../checkpoint_final.pth` |
-| `unetpp` | `nnUNet_train` (one added trainer file, see 1.) | scratch | SGD 0.01 | 1000 x 250 | `3labels/unetpp/results/.../model_final_checkpoint.model` |
+| `unetpp` | `nnUNet_train`, `nnUNetPlusPlusTrainerV2` (one A800) | scratch | SGD 0.01 | 1000 x 250 | `3labels/unetpp/results/.../model_final_checkpoint.model` |
 | `mednext` | `mednextv1_train`, MedNeXt-L kernel 3 | scratch | AdamW 1e-3 | 1000 x 250 | `3labels/mednext/results/.../model_final_checkpoint.model` |
 | `lhunet` | `nnUNetv2_train`, `lhunetSynapseTrainer` | scratch | SGD 0.003 | 1000 x 250 | `3labels/lhunet/results/.../checkpoint_final.pth` |
 | `uniseg` | `nnUNet_train`, `UniSeg_Trainer_DS` | released 11-task model | SGD 0.01 | 100 x 250 | `3labels/uniseg/results/.../model_final_checkpoint.model` |
@@ -64,9 +64,10 @@ Exception: `nnunet` is the official PanTS recipe and keeps its 28 classes (lesio
 
 What differs from the original repositories:
 
-1. **UNet++ loss.** The repository applies the loss to the shallowest of its five outputs only, while prediction uses the deepest one, which
-   then receives a gradient of exactly zero (checked). The added file `models/unetpp/nnUNetPlusPlusTrainerV2_DS.py` is the repository's
-   trainer with the loss on all outputs, the deep supervision of the paper. `TRAINER` in `models/unetpp/train.sh` selects it.
+1. **UNet++ loss.** Training uses the repository's trainer unchanged. Note: it applies the loss to the shallowest of its five outputs only,
+   while prediction uses the deepest one, which then receives a gradient of exactly zero (checked). The added file
+   `models/unetpp/nnUNetPlusPlusTrainerV2_DS.py` is the same trainer with the loss on all outputs, the deep supervision of the paper;
+   set `TRAINER` in `models/unetpp/train.sh` to it to use it.
 2. **Universal Model.** Pinned to commit `0e91a57`. The next code change (`937725b`) broke the Dice loss, so that `train.py` stops with an error.
 3. **UniSeg.** The path of the pre-trained model is entered in the installed copy of the trainer, as its README asks.
 4. **TransUNet** is the 3D version (arXiv 2310.07781) with the paper's setting for pancreatic tumours (decoder-only, AdamW 3e-4, batch 2).

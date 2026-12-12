@@ -108,7 +108,8 @@ def header(a, c, P, cap):
 def candidates(a, P):
     s = site(); out = []
     sp = s.get('partition_gpu' if a.gpu_mem else 'partition_cpu') or s.get('partition_gpu')
-    if sp and all(x in P for x in sp.split(',')):
+    gt = (a.gpu_type or '').lower()
+    if sp and all(x in P for x in sp.split(',')) and (not a.gpu_mem or gt in (s.get('gpu_gres') or '').lower()):
         out.append(dict(part=sp, account=s.get('account'), qos=s.get('qos'), gres=s.get('gpu_gres') or 'gpu:1', extra=s['extra'], src='site.yaml'))
     rc, o, _ = run(['sacctmgr', '-nP', 'show', 'assoc', 'user=' + os.environ.get('USER', ''), 'format=account,qos'])
     acc = [(None, None)]
@@ -119,10 +120,10 @@ def candidates(a, P):
     for n, p in P.items():
         if SKIP.search(n): continue
         if a.gpu_mem:
-            ok = {t: k for t, k in p['gpus'].items() if gpu_gb(t) is None or gpu_gb(t) >= a.gpu_mem}
+            ok = {t: k for t, k in p['gpus'].items() if (gpu_gb(t) is None or gpu_gb(t) >= a.gpu_mem) and (not gt or (t and gt in t.lower()))}
             if not ok: continue
             best = max(ok, key=lambda t: (gpu_gb(t) or 30, ok[t]))
-            typed = len(ok) < len(p['gpus'])                # mixed partition: name the type, otherwise any GPU of it is fine
+            typed = bool(gt) or len(ok) < len(p['gpus'])    # type requested or mixed partition: name the type, otherwise any GPU of it is fine
             parts.append((-(p['limit'] >= 24), -p['free'], n, ('gpu:%s:1' % best) if typed else 'gpu:1'))
         else:
             parts.append((bool(p['gpus']), -(p['limit'] >= 24), -p['free'], n, None))
@@ -153,7 +154,7 @@ def choose(a, P):
                 if rc == 0: return L, h, cpus
                 errs.append('%s: %s' % (' '.join(L), err.strip().splitlines()[-1] if err.strip() else rc))
         if not wait(' '.join(errs)): break
-    sys.exit('no usable %s partition found. Tried:\n  %s' % ('GPU' if a.gpu_mem else 'CPU', '\n  '.join(dict.fromkeys(errs)) or 'nothing (see sinfo)'))
+    sys.exit('no usable %s partition found. Tried:\n  %s' % (('GPU (type %s)' % a.gpu_type if a.gpu_type else 'GPU') if a.gpu_mem else 'CPU', '\n  '.join(dict.fromkeys(errs)) or 'nothing (see sinfo)'))
 
 
 def submit(path, dep):
@@ -168,7 +169,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--name', required=True); ap.add_argument('--env', required=True); ap.add_argument('--cpus', type=int, required=True)
     ap.add_argument('--mem', type=int, required=True); ap.add_argument('--hours', type=float, required=True)
-    ap.add_argument('--gpu-mem', type=int, default=0); ap.add_argument('--afterok'); ap.add_argument('--chain', action='store_true')
+    ap.add_argument('--gpu-mem', type=int, default=0); ap.add_argument('--gpu-type', default=''); ap.add_argument('--afterok'); ap.add_argument('--chain', action='store_true')
     a = ap.parse_args(sys.argv[1:i]); cmd = ' '.join(sys.argv[i + 1:])
     W = Path(os.environ['PB_WORK']); (W / 'logs').mkdir(parents=True, exist_ok=True); (W / 'status').mkdir(exist_ok=True)
     L, h, cpus = choose(a, partitions())

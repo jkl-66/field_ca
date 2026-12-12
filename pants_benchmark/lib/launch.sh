@@ -13,8 +13,9 @@ source "${PB_CONFIG:-$PB_ROOT/config.sh}"
 export PB_DATA_DIR PB_TRAIN_CSV PB_TEST_CSV PB_WORK PB_NIFTI="$PB_WORK/nifti" PB_THIRD="$PB_ROOT/third_party" PB_WEIGHTS="$PB_WORK/weights"
 say() { echo "[$M] $*"; }
 # defaults, overridden by models/<M>/job.conf
-REPOS=""; PRE_NAME=pants_${M}_pre; PRE_CPUS=32; PRE_MEM=240; PRE_HOURS=48; CPUS=16; MEM=96; GPU_MEM=24; HOURS=72
+REPOS=""; PRE_NAME=pants_${M}_pre; PRE_CPUS=32; PRE_MEM=240; PRE_HOURS=48; CPUS=16; MEM=96; GPU_MEM=24; HOURS=72; GPU_TYPE=""
 source "$PB_ROOT/models/$M/job.conf"
+GPU_TYPE=${PB_GPU_TYPE:-$GPU_TYPE}            # GPU type for the training job (e.g. a800); empty = any GPU with GPU_MEM GB
 DATA_CPUS=${PB_DATA_CPUS:-32}
 DATA_MEM=${PB_DATA_MEM:-160}
 DATA_HOURS=${PB_DATA_HOURS:-48}
@@ -51,6 +52,6 @@ step "$PRE_NAME" "$M" "$PRE_CPUS" "$PRE_MEM" "$PRE_HOURS" "$DATA" "bash $PB_ROOT
 T=$PB_WORK/status/pants_${M}_train
 if [ -f "$T.done" ]; then say "pants_${M}_train: finished already"; exit 0; fi
 [ -f "$T.failed" ] && say "pants_${M}_train: failed before; trying again" && rm -f "$T.failed" "$T.links"
-$SL --name "pants_${M}_train" --env "$PB_WORK/envs/$M" --gpu-mem "$GPU_MEM" --cpus "$CPUS" --mem "$MEM" --hours "$HOURS" --chain \
+$SL --name "pants_${M}_train" --env "$PB_WORK/envs/$M" --gpu-mem "$GPU_MEM" ${GPU_TYPE:+--gpu-type "$GPU_TYPE"} --cpus "$CPUS" --mem "$MEM" --hours "$HOURS" --chain \
     ${PRE:+--afterok $PRE} -- "bash $PB_ROOT/models/$M/train.sh" | sed "s/^/[$M] pants_${M}_train: submitted as job /"
 say "logs: $PB_WORK/logs/pants_${M}_*.out      queue: squeue -u $USER"

@@ -1,8 +1,8 @@
 #!/bin/bash
 # UNet++: the original command of MrGiovanni/UNetPlusPlus (pytorch/README.md).
-# TRAINER: nnUNetPlusPlusTrainerV2 is the repository's trainer. Its loss covers only the shallowest of the five outputs, but prediction
-# uses the deepest one, which then never receives a gradient. nnUNetPlusPlusTrainerV2_DS (an added file, see models/unetpp/) is the
-# same trainer with the loss on all outputs, the deep supervision of the paper.
+# TRAINER: nnUNetPlusPlusTrainerV2 is the repository's trainer, used unchanged. Note: its loss covers only the shallowest of the five
+# outputs, but prediction uses the deepest one, which then never receives a gradient. nnUNetPlusPlusTrainerV2_DS (an added file, see
+# models/unetpp/) is the same trainer with the loss on all outputs, the deep supervision of the paper; set TRAINER to it to use it.
 set -euo pipefail
 source "$PB_ROOT/lib/until_final.sh"
 W=$PB_WORK/3labels/unetpp; TRAINER=nnUNetPlusPlusTrainerV2_DS
