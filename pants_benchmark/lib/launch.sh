@@ -10,7 +10,7 @@ M=$1
 export PB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="$(dirname "$PB_ROOT")"; cd "$REPO"
 source "${PB_CONFIG:-$PB_ROOT/config.sh}"
-export PB_DATA_DIR PB_TRAIN_CSV PB_TEST_CSV PB_WORK PB_NIFTI="$PB_WORK/nifti" PB_THIRD="$PB_ROOT/third_party" PB_WEIGHTS="$PB_WORK/weights"
+export PB_DATA_DIR PB_TRAIN_CSV PB_TEST_CSV PB_WORK PB_NIFTI="${PB_NIFTI:-$PB_WORK/nifti}" PB_THIRD="$PB_ROOT/third_party" PB_WEIGHTS="$PB_WORK/weights"
 say() { echo "[$M] $*"; }
 # defaults, overridden by models/<M>/job.conf
 REPOS=""; PRE_NAME=pants_${M}_pre; PRE_CPUS=32; PRE_MEM=240; PRE_HOURS=48; CPUS=16; MEM=96; GPU_MEM=24; HOURS=72; GPU_TYPE=""
@@ -23,6 +23,7 @@ DATA_HOURS=${PB_DATA_HOURS:-48}
 [ -d "$PB_DATA_DIR" ] || { say "not found: $PB_DATA_DIR (pants_benchmark/config.sh)"; exit 1; }
 command -v sbatch >/dev/null || { say "sbatch not found: run this on a Slurm login node"; exit 1; }
 mkdir -p "$PB_WORK"/{status,logs,envs,weights,cache}
+if [ -f "$PB_NIFTI/.done" ]; then touch "$PB_WORK/status/pants_data.done"; fi      # prepared cases are shared: any output folder may have made them
 if [ -n "$(squeue -h -u "$USER" -n "pants_${M}_train" -o %i)" ]; then say "training is already queued or running:"; squeue -u "$USER" -n "pants_${M}_train"; exit 0; fi
 
 say "1/4 code"
@@ -47,7 +48,7 @@ step() {   # step NAME ENV CPUS MEM HOURS DEPENDENCY COMMAND   -> sets JOB (empt
         -- "$cmd; touch $PB_WORK/status/$name.done")          # not &&: a failing command has to stop the job (set -e)
   say "$name: submitted as job $JOB"
 }
-step pants_data data "$DATA_CPUS" "$DATA_MEM" "$DATA_HOURS" "" "python $PB_ROOT/data/prepare.py"; DATA=$JOB
+step pants_data data "$DATA_CPUS" "$DATA_MEM" "$DATA_HOURS" "" "python $PB_ROOT/data/prepare.py && touch $PB_NIFTI/.done"; DATA=$JOB
 step "$PRE_NAME" "$M" "$PRE_CPUS" "$PRE_MEM" "$PRE_HOURS" "$DATA" "bash $PB_ROOT/models/$M/preprocess.sh"; PRE=${JOB:-$DATA}
 T=$PB_WORK/status/pants_${M}_train
 if [ -f "$T.done" ]; then say "pants_${M}_train: finished already"; exit 0; fi
