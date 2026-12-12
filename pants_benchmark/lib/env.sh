@@ -1,6 +1,8 @@
 # Sourced by lib/launch.sh. pb_env NAME creates $PB_WORK/envs/NAME from models/NAME/env.sh (or data/env.sh) once.
 # No conda on the machine is needed: without one, Miniforge is installed under $PB_WORK. Caches stay out of $HOME.
 export CONDA_PKGS_DIRS="$PB_WORK/cache/conda" PIP_CACHE_DIR="$PB_WORK/cache/pip" PYTHONNOUSERSITE=1 PYTHONUTF8=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+export TMPDIR="$PB_WORK/cache/tmp" CONDA_ENVS_PATH="$PB_WORK/envs" XDG_CACHE_HOME="$PB_WORK/cache"      # nothing large in $HOME or /tmp
+mkdir -p "$TMPDIR"
 unset PYTHONPATH PYTHONHOME || true
 pb_conda() {
   local c
@@ -26,4 +28,6 @@ pb_env() {
     echo "environment $name failed, last lines of $log:"; tail -25 "$log"; exit 1
   fi
   echo "$stamp" > "$prefix/.ready"; echo "  environment $name: ready"
+  "$prefix/bin/python" -c "import sys; print('    python', sys.version.split()[0])"
+  "$prefix/bin/python" -c "import torch; print('    torch', torch.__version__)" 2>/dev/null || true
 }
