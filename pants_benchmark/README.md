@@ -53,7 +53,7 @@ is changed. `models/<model>/train.sh` contains the command, `models/<model>/prep
 | `lhunet` | `nnUNetv2_train`, `lhunetSynapseTrainer` | scratch | SGD 0.003 | 1000 x 250 | `3labels/lhunet/results/.../checkpoint_final.pth` |
 | `uniseg` | `nnUNet_train`, `UniSeg_Trainer_DS` | released 11-task model | SGD 0.01 | 100 x 250 | `3labels/uniseg/results/.../model_final_checkpoint.model` |
 | `suprem` | `pancreas_tumor_detection/train.py`, Swin UNETR | released SuPreM weights | AdamW 5e-4 | 200 epochs | `3labels/suprem/results/PanTS/checkpoint_epoch_200.pth` |
-| `genesis` | the same `train.py`, U-Net | released Genesis weights | AdamW 1e-3 | 200 epochs | `3labels/genesis/results/PanTS/checkpoint_epoch_200.pth` |
+| `genesis` ([steps](models/genesis/README.md)) | the same `train.py`, U-Net | released Genesis weights | AdamW 1e-3 | 200 epochs | `3labels/genesis/results/PanTS/checkpoint_epoch_200.pth` |
 | `universal` | `train.py`, Swin UNETR | self-supervised Swin UNETR | AdamW 1e-4 | 524,000 iterations | `3labels/universal/out/PanTS/epoch_62.pth` |
 | `transunet3d` | 3D-TransUNet `train.py`, decoder-only | scratch | AdamW 3e-4 | 1000 x 250 | `3labels/transunet3d/results/.../model_final_checkpoint.model` |
 
