@@ -31,6 +31,31 @@ Please confirm externally and return exact references (URL, commit, file path, l
 
 - SuPreM reproduction worklog: `docs/experiment_report/SUPREM_REPRO_WORKLOG_2026-12-11.md`
 
+## Prepared Data Paths (for Claude handoff)
+
+Use the following as the canonical prepared-data locations for the current UNet++ reproduction run.
+
+### Shared cleaned NIfTI output (`pants_data`)
+
+- Root: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/nifti`
+- Train cases: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/nifti/Tr`
+- Test cases: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/nifti/Te`
+- Train id list: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/nifti/Tr_ids.txt`
+- Test id list: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/nifti/Te_ids.txt`
+- Conversion summary: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/nifti/SUMMARY.json`
+
+### UNet++ model-specific preprocessing output
+
+- Root: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/3labels/unetpp`
+- nnU-Net raw: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/3labels/unetpp/raw`
+- nnU-Net preprocessed: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/3labels/unetpp/preprocessed`
+- nnU-Net results/checkpoints: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/3labels/unetpp/results`
+
+### Runtime status/log paths
+
+- Stage status files: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/status`
+- Slurm logs: `/groups/bodymaps/hjin37/repro_fieldca/models/unetpp/work/logs`
+
 ## Summary
 
 The first Stage C 2,000-case launch did **not** produce any generated, rendered, QC-passed, or exported cases.
