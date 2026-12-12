@@ -51,6 +51,22 @@ It does not include synthetic generation tasks.
 - `pants_suprem_cases` pending on dependency.
 - `pants_suprem_train` jobs pending on dependency.
 
+## Latest status update (log check)
+
+Checked from `/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs`:
+
+1. `pants_data_8401596.out` ended with:
+   - `CHECK FAILED: lesion channel (best match: liver_lesion). Nothing was converted.`
+   - Therefore the SuPreM preprocessing dataset was not produced successfully.
+2. `pants_suprem_train_8401604.out` reached `train.py` startup with pretrained SuPreM weights, then failed at dataloader transform initialization:
+   - `OverflowError: Python integer 4294967296 out of bounds for uint32`
+   - No final checkpoint was written.
+
+Operational conclusion at this timestamp:
+
+- Data preprocessing is not complete.
+- Effective fine-tuning did not proceed.
+
 ## Monitoring commands
 
 ```bash
