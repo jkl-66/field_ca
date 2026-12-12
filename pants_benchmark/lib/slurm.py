@@ -9,7 +9,10 @@ Each candidate is checked with `sbatch --test-only` before it is used, and the r
 to what its nodes allow. A submission refused only because of a job-count limit is retried until it is accepted.
 
 usage: slurm.py --name N --env ENV_PREFIX --cpus C --mem GB --hours H [--gpu-mem GB] [--afterok ID] [--chain] -- COMMAND
-prints the job id (with --chain: all ids; every following job starts after the previous one ended, whatever its state)
+prints the job id.
+--chain (training): one job is submitted. When it starts, it queues its own successor (one waiting job, never more). If the training
+finishes or fails, the successor is cancelled; only when the job is stopped by the time limit does the successor continue the training.
+Markers in $PB_WORK/status: <name>.done, <name>.failed (stops the chain), <name>.links (number of jobs so far, at most MAX_LINKS).
 """
 import argparse, math, os, re, shlex, subprocess, sys, time
 from pathlib import Path
@@ -22,6 +25,7 @@ GPU_GB = [('h200', 141), ('gh200', 96), ('h100', 80), ('h800', 80), ('a100', 40)
           ('2080', 11), ('1080', 11), ('k80', 12)]
 SKIP = re.compile(r'debug|interact|express|test|mig|class|jupyter|viz|visual|desktop', re.I)
 MAX_HOURS = 72                       # never ask for more than this in one job, even if the partition has no limit
+MAX_LINKS = 30                       # a training is never continued more often than this
 
 
 def run(cmd):
@@ -175,16 +179,28 @@ def main():
     body += ['export PB_CPUS=%d PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1' % cpus,
              'export PATH=%s:$PATH' % shlex.quote(a.env + '/bin'), 'cd ' + shlex.quote(str(REPO)), 'ulimit -n 65535 2>/dev/null || ulimit -n $(ulimit -Hn) || true',
              'echo "job $SLURM_JOB_ID %s on $(hostname), $(date)"' % a.name]
+    f = W / 'status' / (a.name + '.sbatch'); S = shlex.quote(str(W / 'status' / a.name)); gpu = []
     if a.gpu_mem:
-        body += ['nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader',
-                 'python -c "import torch; x = torch.ones(8, 8).cuda(); print(torch.__version__, torch.cuda.get_device_name(0), (x @ x).sum().item())"']      # stops here when PyTorch cannot use this GPU
-    body += [cmd, 'echo "finished %s, $(date)"' % a.name]
-    f = W / 'status' / (a.name + '.sbatch'); f.write_text('\n'.join(body) + '\n')
-    n = max(2, math.ceil(a.hours * 1.3 / h) + 1) if a.chain else 1
-    prev = None
-    for k in range(min(n, 12)):
-        dep = ['--dependency=afterany:' + prev] if prev else (['--dependency=afterok:' + a.afterok, '--kill-on-invalid-dep=yes'] if a.afterok else [])
-        prev = submit(f, dep); print(prev, flush=True)
+        gpu = ['nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader',
+               'python -c "import torch; x = torch.ones(8, 8).cuda(); print(torch.__version__, torch.cuda.get_device_name(0), (x @ x).sum().item())"']
+    if not a.chain:
+        body += gpu + [cmd, 'echo "finished %s, $(date)"' % a.name]
+    else:
+        body += ['S=' + S, 'if [ -f $S.done ]; then echo "the training is already finished"; exit 0; fi',
+                 'if [ -f $S.failed ]; then echo "an earlier job of this training failed (see its log); after a fix, run the train/ script again"; exit 1; fi',
+                 'n=$(( $(cat $S.links 2>/dev/null || echo 0) + 1 )); echo $n > $S.links; NEXT=""',
+                 'if [ $n -lt %d ]; then NEXT=$(sbatch --parsable --dependency=afterany:$SLURM_JOB_ID %s 2>&1 | grep -oE "^[0-9]+" || true); fi' % (MAX_LINKS, shlex.quote(str(f))),
+                 'if [ -n "$NEXT" ]; then echo "job $n of this training; job $NEXT waits and continues only if this one reaches the time limit"; '
+                 'else echo "job $n of this training; no further job could be queued: if this one reaches the time limit, run the train/ script again"; fi',
+                 'stop() { [ -n "$NEXT" ] && scancel $NEXT 2>/dev/null || true; }',
+                 'trap \'echo "stopped by Slurm (time limit or scancel), $(date)"; exit 143\' TERM            # no marker: the next job continues']
+        body += ['if ! { %s; }; then echo "this GPU cannot be used"; touch $S.failed; stop; exit 1; fi' % ' && '.join(gpu)] if gpu else []
+        body += ['set +e; %s; rc=$?; set -e' % cmd,
+                 'if [ $rc -eq 0 ]; then touch $S.done; echo "finished %s, $(date)"; else touch $S.failed; echo "FAILED (exit $rc): the next job is cancelled"; fi' % a.name,
+                 'stop; exit $rc']
+    f.write_text('\n'.join(body) + '\n')
+    dep = ['--dependency=afterok:' + a.afterok, '--kill-on-invalid-dep=yes'] if a.afterok else []
+    print(submit(f, dep), flush=True)
 
 
 if __name__ == '__main__':

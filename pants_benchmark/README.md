@@ -26,8 +26,10 @@ shared, the data preparation, is done once by whichever script comes first; the 
 - **Output**: `/groups/bodymaps/hjin37/pants_benchmark_PanTSMini`.
 - **Slurm**: partition, GPU type, account, QOS and time limit are found automatically (`configs/site.yaml` is used when it
   exists). Nothing runs on the login node except downloads and installation (10 to 20 minutes for the first model).
-- **Running a script again is safe.** Finished steps are skipped and training continues from its last checkpoint. Training
-  is submitted as a chain of jobs, so that it also survives the time limit of a single job.
+- **Running a script again is safe.** Finished steps are skipped and training continues from its last checkpoint.
+- **Jobs per model**: one preprocessing job, then one training job. A training job queues one successor when it starts. The successor
+  continues the training only if the job reaches the cluster's time limit; it is cancelled when the training finishes or fails. So the
+  queue shows at most two training jobs per model (`squeue` reason `Dependency` for the waiting one). To stop a training: `scancel -n pants_<model>_train`.
 - If the cluster limits the number of submitted jobs, the script waits and prints a message; leave it running (`tmux`).
 
 ```bash

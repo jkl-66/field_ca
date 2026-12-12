@@ -3,8 +3,8 @@
 #   1. fetch the model's original code (pinned commit)      2. create its environment      3. download the labels (once) and its pre-trained weights
 #   4. submit: data preparation (shared by all models, once) -> preprocessing -> training
 # Everything that is already done, or already queued by another model, is skipped or waited for. Running the same script
-# again is safe: it continues from the last checkpoint. Training is submitted as a chain of jobs, because clusters limit the
-# run time of one job; each link resumes the previous one and exits at once when the training is finished.
+# again is safe: it continues from the last checkpoint. Clusters limit the run time of one job, so a training job queues one
+# successor when it starts; the successor continues the training only if the job reaches the time limit (lib/slurm.py --chain).
 set -euo pipefail
 M=$1
 export PB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -45,6 +45,9 @@ step() {   # step NAME ENV CPUS MEM HOURS DEPENDENCY COMMAND   -> sets JOB (empt
 }
 step pants_data data 32 160 48 "" "python $PB_ROOT/data/prepare.py"; DATA=$JOB
 step "$PRE_NAME" "$M" "$PRE_CPUS" "$PRE_MEM" "$PRE_HOURS" "$DATA" "bash $PB_ROOT/models/$M/preprocess.sh"; PRE=${JOB:-$DATA}
+T=$PB_WORK/status/pants_${M}_train
+if [ -f "$T.done" ]; then say "pants_${M}_train: finished already"; exit 0; fi
+[ -f "$T.failed" ] && say "pants_${M}_train: failed before; trying again" && rm -f "$T.failed" "$T.links"
 $SL --name "pants_${M}_train" --env "$PB_WORK/envs/$M" --gpu-mem "$GPU_MEM" --cpus "$CPUS" --mem "$MEM" --hours "$HOURS" --chain \
     ${PRE:+--afterok $PRE} -- "bash $PB_ROOT/models/$M/train.sh" | sed "s/^/[$M] pants_${M}_train: submitted as job /"
 say "logs: $PB_WORK/logs/pants_${M}_*.out      queue: squeue -u $USER"
