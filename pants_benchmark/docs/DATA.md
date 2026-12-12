@@ -4,7 +4,7 @@
 
 | What | Where |
 |---|---|
-| Images | `/groups/bodymaps/hjin37/data/PanTSMini` (`docs/experiment_report/CORE_DATA_README.md`), a download of Hugging Face `BodyMaps/PanTSMini`: ten `.tar.gz` files and `metadata.xlsx`. Extracted folders and unopened archives both work. |
+| Images | `$PB_BASE/data/PanTSMini`, i.e. `/groups/bodymaps/hjin37/data/PanTSMini` (`docs/experiment_report/CORE_DATA_README.md`), a download of Hugging Face `BodyMaps/PanTSMini`: ten `.tar.gz` files and `metadata.xlsx`. Extracted folders and unopened archives both work. |
 | Labels | Not on Hugging Face. `data/get_labels.sh` uses `combined_labels.nii.gz` in the data folder, or downloads `PanTSMini_Label.tar.gz` (15.6 GB) from the address in the PanTS repository (`download_PanTS_label.sh`). |
 | Classes | `combined_labels.nii.gz` holds the 28 official ids (`PanTS/data/README.md`); 28 = pancreatic lesion. |
 

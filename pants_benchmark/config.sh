@@ -1,5 +1,8 @@
-# The only configuration of this folder (bodymaps, Discovery). The data paths are those of docs/experiment_report/CORE_DATA_README.md.
-PB_DATA_DIR=/groups/bodymaps/hjin37/data/PanTSMini             # downloaded PanTSMini: PanTS_<ID>/ct.nii.gz, extracted or still as .tar.gz
-PB_TRAIN_CSV=/groups/bodymaps/Data/PanTS_train.csv             # used for the split only if it lists PanTS_ ids (it lists BDMAP_ ids,
-PB_TEST_CSV=/groups/bodymaps/Data/PanTS_test.csv               #   another numbering); otherwise the official PanTS split is used
-PB_WORK=/groups/bodymaps/hjin37/pants_benchmark_PanTSMini      # everything that is written: data, environments, logs, weights
+# The only configuration of this folder (bodymaps, Discovery). One absolute path; everything else is relative to it.
+# Directory convention: docs/experiment_report/README.md; data paths: docs/experiment_report/CORE_DATA_README.md.
+PB_BASE=/groups/bodymaps/hjin37                                # working root
+
+PB_DATA_DIR=$PB_BASE/data/PanTSMini                            # downloaded PanTSMini: PanTS_<ID>/ct.nii.gz, extracted or still as .tar.gz
+PB_WORK=$PB_BASE/repro_fieldca/pants_benchmark                 # everything that is written: data, environments, logs, weights, results
+PB_TRAIN_CSV=$PB_BASE/../Data/PanTS_train.csv                  # /groups/bodymaps/Data. Used for the split only if it lists PanTS_ ids
+PB_TEST_CSV=$PB_BASE/../Data/PanTS_test.csv                    #   (it lists BDMAP_ ids, another numbering); otherwise the official split

@@ -20,10 +20,11 @@ environment, downloads its pre-trained weights, and submits the data preparation
 scripts are independent and can be started in any order or all at once (one after the other in the same shell). What is
 shared, the data preparation, is done once by whichever script comes first; the others wait for it.
 
-- **Data**: `/groups/bodymaps/hjin37/data/PanTSMini`, extracted or still as `.tar.gz`. It contains images only; the labels are downloaded from the
+- **Paths**: one absolute path in [`config.sh`](config.sh), `PB_BASE=/groups/bodymaps/hjin37`; the others are relative to it.
+- **Data**: `$PB_BASE/data/PanTSMini`, extracted or still as `.tar.gz`. It contains images only; the labels are downloaded from the
   PanTS authors' page when they are not there (15.6 GB). Training uses the official training cases 1 to 9000, testing 9001 to 9901. All paths are in
   [`config.sh`](config.sh).
-- **Output**: `/groups/bodymaps/hjin37/pants_benchmark_PanTSMini`.
+- **Output**: `$PB_BASE/repro_fieldca/pants_benchmark` (directory convention of `docs/experiment_report/README.md`).
 - **Slurm**: partition, GPU type, account, QOS and time limit are found automatically (`configs/site.yaml` is used when it
   exists). Nothing runs on the login node except downloads and installation (10 to 20 minutes for the first model).
 - **Running a script again is safe.** Finished steps are skipped and training continues from its last checkpoint.
@@ -34,7 +35,7 @@ shared, the data preparation, is done once by whichever script comes first; the 
 
 ```bash
 squeue -u $USER                                                              # jobs: pants_data, pants_<model>_pre, pants_<model>_train
-tail -f /groups/bodymaps/hjin37/pants_benchmark_PanTSMini/logs/pants_nnunet_train_*.out
+tail -f /groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs/pants_nnunet_train_*.out
 ```
 
 If a job fails, send the last 40 lines of its log; after a fix, run the same script again.
