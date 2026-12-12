@@ -1,5 +1,24 @@
 # 2026-12-06 2,000-Case Synthesis Experiment Report
 
+## Working directory convention
+
+- Canonical working root: `/groups/bodymaps/hjin37`
+- Project repository: `/groups/bodymaps/hjin37/field_ca`
+- Repro workspace used in this run: `/groups/bodymaps/hjin37/repro_fieldca`
+- Do not use `/home/hjin37/CA` for this workflow.
+
+## External confirmation items (for Claude)
+
+Please confirm externally and return exact references (URL, commit, file path, line), so we can keep local runs token-light.
+
+1. SuPreM official pancreas-tumor training recipe details at pinned commit `3e729951c6`:
+	- expected preprocessing spacing and crop policy;
+	- expected labels/class mapping for pancreas + lesion task;
+	- default checkpoint naming and resume behavior.
+2. Whether SuPreM `train.py` has known compatibility caveats with newer PyTorch/CUDA stacks (we are currently on torch `2.14.1+cu130`).
+3. Whether the released checkpoint `supervised_suprem_swinunetr_2100.pth` requires strict key matching or any documented conversion when resumed/fine-tuned.
+4. Recommended eval command/metric script from SuPreM authors for pancreas tumor task to ensure benchmark comparability.
+
 ## Core training data path note
 
 - Core data-path document for training setup: `docs/experiment_report/CORE_DATA_README.md`
@@ -7,6 +26,10 @@
 ## Additional report (2026-12-07)
 
 - NIfTI overwrite conversion summary: `docs/experiment_report/NIIGZ_CONVERSION_REPORT_2026-12-07.md`
+
+## Additional report (2026-12-11)
+
+- SuPreM reproduction worklog: `docs/experiment_report/SUPREM_REPRO_WORKLOG_2026-12-11.md`
 
 ## Summary
 
