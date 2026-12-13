@@ -31,6 +31,17 @@ Please confirm externally and return exact references (URL, commit, file path, l
 
 - SuPreM reproduction worklog: `docs/experiment_report/SUPREM_REPRO_WORKLOG_2026-12-11.md`
 
+## Additional report (2026-12-13)
+
+- SuPreM issue note and current unetpp runtime path record: `docs/experiment_report/SUPREM_ERROR_2026-12-13.md`
+
+## Fixed slurm scripts (minimal)
+
+- Genesis train (shared prepared data + cache flags): `docs/experiment_report/slurm_fixed/genesis_train_fixed.sbatch`
+- UNet++ preprocess (shared NIfTI -> nnUNet raw/preprocessed): `docs/experiment_report/slurm_fixed/unetpp_preprocess_fixed.sbatch`
+- UNet++ train (fixed trainer/resources): `docs/experiment_report/slurm_fixed/unetpp_train_fixed.sbatch`
+- SuPreM train (shared prepared data + cache flags): `docs/experiment_report/slurm_fixed/suprem_train_fixed.sbatch`
+
 ## Prepared Data Paths (for Claude handoff)
 
 Use the following as the canonical prepared-data locations for the current UNet++ reproduction run.
