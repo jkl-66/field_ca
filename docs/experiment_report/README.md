@@ -45,6 +45,7 @@ Please confirm externally and return exact references (URL, commit, file path, l
   1. setup on a login node (code, environment, released weights): `bash docs/experiment_report/slurm_fixed/uniseg_setup.sh`
   2. preprocess (shared NIfTI -> nnU-Net raw/preprocessed, plan of the released model): `sbatch docs/experiment_report/slurm_fixed/uniseg_preprocess_fixed.sbatch`
   3. train, after step 2 has finished: `sbatch docs/experiment_report/slurm_fixed/uniseg_train_fixed.sbatch`
+  4. predict the 901 test cases and compute the metrics, after step 3: `sbatch docs/experiment_report/slurm_fixed/uniseg_eval_fixed.sbatch`
 
 ## Prepared Data Paths (for Claude handoff)
 
