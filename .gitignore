@@ -14,6 +14,8 @@ work/
 runs/
 outputs/
 logs/
+pants_benchmark/run/
+pants_benchmark/third_party/TransUNet/
 *.log
 *.out
 *.err

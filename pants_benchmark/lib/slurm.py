@@ -94,9 +94,12 @@ def header(a, c, P, cap):
     limit = min([p['limit'] for p in ps] or [MAX_HOURS]); cpus, mem = a.cpus, a.mem
     if ps:
         cpus = min([cpus] + [p['cpus'] for p in ps]); mem = min([mem] + [int(p['mem'] * 0.9) for p in ps])
-        if a.gpu_mem:                # at most this GPU's share of the node's CPUs, but not below 8
-            share = min(p['cpus'] // max(list(p['gpus'].values()) or [1]) for p in ps)
-            cpus = min(cpus, max(8, share), min(p['cpus'] for p in ps))
+        if a.gpu_mem:                # default: cap CPUs by one-GPU share; can be disabled for CPU-heavy input pipelines
+            if os.environ.get('PB_GPU_CPU_SHARE_CAP', '1') != '0':
+                share = min(p['cpus'] // max(list(p['gpus'].values()) or [1]) for p in ps)
+                cpus = min(cpus, max(8, share), min(p['cpus'] for p in ps))
+            else:
+                cpus = min(cpus, min(p['cpus'] for p in ps))
     h = min(limit, cap, MAX_HOURS if a.chain else a.hours)
     L = ['--partition=' + c['part'], '--nodes=1', '--ntasks=1', '--cpus-per-task=%d' % cpus, '--mem=%dG' % mem, '--time=' + hms(h)]
     if c.get('account'): L.append('--account=' + c['account'])
@@ -129,7 +132,7 @@ def candidates(a, P):
             parts.append((bool(p['gpus']), -(p['limit'] >= 24), -p['free'], n, None))
     for x in sorted(parts, key=lambda t: tuple(str(v) if isinstance(v, str) else v for v in t[:-1])):
         for ac, q in acc:
-            out.append(dict(part=x[-2], account=ac, qos=q, gres=x[-1], src='sinfo'))
+            out.append(dict(part=x[-2], account=ac, qos=q, gres=x[-1], extra=s.get('extra', []), src='sinfo'))
     return out
 
 

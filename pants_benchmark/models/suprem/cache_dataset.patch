@@ -1,0 +1,13 @@
+diff --git a/target_applications/pancreas_tumor_detection/dataset/dataloader.py b/target_applications/pancreas_tumor_detection/dataset/dataloader.py
+--- a/target_applications/pancreas_tumor_detection/dataset/dataloader.py
++++ b/target_applications/pancreas_tumor_detection/dataset/dataloader.py
+@@ -26 +26 @@
+-from monai.data import DataLoader, Dataset, list_data_collate, DistributedSampler
++from monai.data import CacheDataset, DataLoader, Dataset, list_data_collate, DistributedSampler
+@@ -200,2 +200,5 @@
+-        train_dataset = Dataset(data=data_dicts_train, transform=train_transforms)
++        if args.cache_dataset:
++            train_dataset = CacheDataset(data=data_dicts_train, transform=train_transforms, cache_rate=args.cache_rate)
++        else:
++            train_dataset = Dataset(data=data_dicts_train, transform=train_transforms)
+         train_sampler = DistributedSampler(dataset=train_dataset, even_divisible=True, shuffle=True) if args.dist else None

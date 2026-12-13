@@ -9,15 +9,15 @@ Attempting to submit SuPreM with strict A100 + 32 CPU failed at submission time:
 - cpus-per-task: `32`
 - error: `Requested node configuration is not available`
 
-This is a scheduler resource-shape mismatch, not a training-code crash.
+Separately, A100 job `8440027` reached Python but exited because SuPreM's parser rejected `--pin_memory` and `--persistent_workers`. Those flags were removed from the launcher. Genesis job `8408481` failed because its configured environment and working directory did not exist; the replacement uses the existing SuPreM environment and the Genesis model work directory.
 
 ## Current safe workaround
 
 Use a simple fixed script with:
 
-- partition: `gpu`
-- gres: `gpu:1`
-- cpus-per-task: `32`
+- partition: `gpua100`
+- gres: `gpu:A100:1`
+- cpus-per-task: `16`
 
 Script location:
 
@@ -26,8 +26,12 @@ Script location:
 ## Data/cache settings used
 
 - shared prepared data: `/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/3labels/cases15`
-- dataset cache enabled: `--cache_dataset --cache_rate 0.3`
-- dataloader memory settings: `--pin_memory --persistent_workers --prefetch_factor 2`
+- dataset cache: `--cache_dataset --cache_rate 0.005`
+- On a clean checkout, apply the tracked cache patch once from the repository root. The pinned loader otherwise ignores the cache flags. This patch is already applied on the cluster used for these jobs.
+
+	```sh
+	git -C pants_benchmark/third_party/SuPreM apply --unidiff-zero "$(pwd)/pants_benchmark/models/suprem/cache_dataset.patch"
+	```
 
 ## Unetpp current path record (no resubmit)
 
