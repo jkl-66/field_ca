@@ -3,7 +3,7 @@
 #SBATCH --partition=gpu
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=220G
-#SBATCH --time=48:00:00
+#SBATCH --time=10-00:00:00
 #SBATCH --output=/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs/uniseg_pre_%j.out
 
 # UniSeg, step 2 of 3: shared NIfTI -> nnU-Net raw -> nnU-Net preprocessed (the same two commands as UNet++),

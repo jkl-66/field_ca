@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:A100:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
-#SBATCH --time=24:00:00
+#SBATCH --time=10-00:00:00
 #SBATCH --output=/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs/uniseg_eval_%j.out
 
 # UniSeg, evaluation: predict the 901 PanTS test cases with the final model, then the benchmark metrics of the lesion.

@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:A100:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
-#SBATCH --time=24:00:00
+#SBATCH --time=10-00:00:00
 #SBATCH --output=/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs/uniseg_train_%j.out
 
 # UniSeg, step 3 of 3: fine-tuning of the released model with the repository's own command (README, "Downstream Tasks").
