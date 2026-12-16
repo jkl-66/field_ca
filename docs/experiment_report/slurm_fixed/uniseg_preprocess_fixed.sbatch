@@ -5,6 +5,8 @@
 #SBATCH --mem=220G
 #SBATCH --time=10-00:00:00
 #SBATCH --output=/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs/uniseg_pre_%j.out
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=hjin37@jh.edu
 
 # UniSeg, step 2 of 3: shared NIfTI -> nnU-Net raw -> nnU-Net preprocessed (the same two commands as UNet++),
 # then the patch of the released UniSeg model is written into the plan.

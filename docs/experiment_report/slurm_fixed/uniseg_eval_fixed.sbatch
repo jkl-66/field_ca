@@ -6,6 +6,8 @@
 #SBATCH --mem=96G
 #SBATCH --time=10-00:00:00
 #SBATCH --output=/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs/uniseg_eval_%j.out
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=hjin37@jh.edu
 
 # UniSeg, evaluation: predict the 901 PanTS test cases with the final model, then the benchmark metrics of the lesion.
 

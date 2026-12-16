@@ -6,6 +6,8 @@
 #SBATCH --mem=96G
 #SBATCH --time=10-00:00:00
 #SBATCH --output=/groups/bodymaps/hjin37/repro_fieldca/pants_benchmark/logs/uniseg_train_%j.out
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=hjin37@jh.edu
 
 # UniSeg, step 3 of 3: fine-tuning of the released model with the repository's own command (README, "Downstream Tasks").
 # Fixed by UniSeg_Trainer_DS: SGD 0.01, 100 epochs x 250 iterations, batch 2. The pre-trained model is loaded by the trainer
