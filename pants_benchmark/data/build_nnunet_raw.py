@@ -41,7 +41,7 @@ def main():
     ap.add_argument('--format', required=True, choices=['v1', 'v2']); ap.add_argument('--nifti', required=True); ap.add_argument('--raw', required=True)
     ap.add_argument('--id', type=int, default=901); ap.add_argument('--name', default='PanTS')
     ap.add_argument('--labels', required=True, choices=['pancreas_lesion', 'official'])
-    a = ap.parse_args(); few = a.labels == 'pancreas_lesion'; assert few or a.format == 'v2'
+    a = ap.parse_args(); few = a.labels == 'pancreas_lesion'
     nif = Path(a.nifti)
     tr = [x for x in (nif / 'Tr_ids.txt').read_text().split() if x]; te = [x for x in (nif / 'Te_ids.txt').read_text().split() if x]
     assert not set(tr) & set(te), 'train/test overlap: %s' % sorted(set(tr) & set(te))[:5]
@@ -66,7 +66,8 @@ def main():
     else:
         dj = dict(name=d.name, description='PanTS (PanTSMini)', tensorImageSize='3D',
                   reference='https://github.com/MrGiovanni/PanTS', licence='see PanTS', release='0', modality={'0': 'CT'},
-                  labels={'0': 'background', '1': 'pancreas', '2': 'pancreatic_lesion'},
+                  labels=({'0': 'background', '1': 'pancreas', '2': 'pancreatic_lesion'} if few
+                      else {'0': 'background', **{str(k): v for k, v in L.OFFICIAL.items()}}),
                   numTraining=len(tr), numTest=len(te),
                   training=[dict(image='./imagesTr/%s.nii.gz' % c, label='./labelsTr/%s.nii.gz' % c) for c in tr],
                   test=['./imagesTs/%s.nii.gz' % c for c in te])
